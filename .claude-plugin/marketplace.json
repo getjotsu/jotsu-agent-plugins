@@ -1,0 +1,14 @@
+{
+  "name": "jotsu",
+  "owner": {
+    "name": "Jotsu"
+  },
+  "description": "Jotsu plugins for Claude Code.",
+  "plugins": [
+    {
+      "name": "jotsu",
+      "source": "./plugins/jotsu",
+      "description": "Build, run and deploy Jotsu applications with Claude Code."
+    }
+  ]
+}

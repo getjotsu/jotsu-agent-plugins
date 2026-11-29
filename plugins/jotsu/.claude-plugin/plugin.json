@@ -1,0 +1,8 @@
+{
+  "name": "jotsu",
+  "version": "0.1.0",
+  "description": "Build, run and deploy Jotsu applications with Claude Code.",
+  "author": {
+    "name": "Jotsu"
+  }
+}
