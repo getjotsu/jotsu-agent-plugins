@@ -74,9 +74,14 @@ development database, key-value store, storage and sign-in client. Then `@jotsu/
 
 `JOTSU_CREATE_APP_CLI=<path>/dist/cli.js` uses a locally built `create-app` instead of npm's.
 
-If setup fails after Jotsu created the app, the message names the app ID. Fix the cause, remove the
-partly created folder, then set up the same app again with
-`jotsu-create-app --app <id> [--url <site>] [--dir <folder>]`. If the failure is unclear, ask the
+The folder is `--dir`, or the title's a–z letters and digits in lowercase, joined by dashes (the
+app ID if it has none). If it already has files, or create-app
+can't be found, the command stops before Jotsu creates anything; choose another `--dir` or fix the
+cause.
+
+If setup fails after Jotsu created the app, the message names the app ID and the folder. Fix the
+cause, remove the folder setup created, then set up the same app again with the command the message
+gives: `jotsu-create-app --app <id> [--url <site>] --dir <folder>`. If the failure is unclear, ask the
 person whether to delete the app in Jotsu and start over.
 
 ## 6. Start the dev server and report
