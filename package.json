@@ -1,0 +1,9 @@
+{
+    "name": "jotsu-agent-plugins",
+    "private": true,
+    "description": "Jotsu's plugins for AI coding agents. The plugins have no runtime dependencies.",
+    "scripts": {
+        "test": "node --test plugins/jotsu/test/",
+        "validate": "claude plugin validate ."
+    }
+}

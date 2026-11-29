@@ -1,0 +1,13 @@
+#!/usr/bin/env node
+// Validates a Jotsu app repository's loop state (artifacts/plan/roadmap.json and artifacts/plan/goals/*.json).
+// Usage: jotsu-plan-validate [app-directory]   (defaults to the current directory)
+import('../lib/plan-validate.mjs').then(({ validatePlan }) => {
+    const root = process.argv[2] ?? process.cwd();
+    const errors = validatePlan(root);
+    if (errors.length) {
+        process.stderr.write(`Plan is invalid (${errors.length} problem${errors.length === 1 ? '' : 's'}):\n${errors.map((error) => `- ${error}`).join('\n')}\n`);
+        process.exitCode = 1;
+    } else {
+        process.stdout.write('Plan is valid.\n');
+    }
+}).catch((error) => { process.stderr.write(`jotsu-plan-validate failed: ${error.stack ?? error}\n`); process.exitCode = 2; });

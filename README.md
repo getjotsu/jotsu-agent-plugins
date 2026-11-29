@@ -22,3 +22,26 @@ marketplace.
 
 - `.claude-plugin/marketplace.json`: the marketplace definition.
 - `plugins/jotsu/`: the plugin (skills, agents, hooks and MCP configuration).
+
+## Loop state
+
+An app's roadmap and goals live in its own repository as typed JSON:
+
+- `artifacts/plan/roadmap.json`: the vision, whether the person approved the
+  roadmap, the ordered goals and the current goal
+  ([schema](plugins/jotsu/schemas/roadmap.schema.json)).
+- `artifacts/plan/goals/<nn>-<slug>.json`: one goal's contract summary,
+  acceptance scenarios and tasks ([schema](plugins/jotsu/schemas/goal.schema.json)).
+
+`jotsu-plan-validate [app-directory]` (in the plugin's `bin/`, on Claude Code's
+path while the plugin is enabled) checks both against their schemas and the
+rules across them: one current goal, task and scenario ids owned by their goal,
+dependencies that exist and form no cycle, and statuses that agree. It needs
+only Node.
+
+## Development
+
+```bash
+npm test
+npm run validate
+```

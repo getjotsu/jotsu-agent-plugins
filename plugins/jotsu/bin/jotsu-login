@@ -1,0 +1,27 @@
+#!/usr/bin/env node
+// Saves the person's Jotsu API key for a Jotsu site without showing it. The person runs this in their own terminal.
+// Usage: jotsu-login [--url https://jotsu.com]
+import('../lib/jotsu-credentials.mjs').then(async ({ normalizeJotsuUrl, saveApiKey, verifyApiKey, credentialsPath }) => {
+    const urlIndex = process.argv.indexOf('--url');
+    const jotsuUrl = normalizeJotsuUrl(urlIndex > 0 ? process.argv[urlIndex + 1] : undefined);
+    if (!process.stdin.isTTY) throw new Error('Run jotsu-login in your own terminal so the key is typed, not passed in.');
+    process.stdout.write(`Paste your Jotsu API key for ${jotsuUrl} (create one at ${jotsuUrl}/settings/api-keys).\nAPI key: `);
+    const apiKey = await new Promise((resolve) => {
+        let value = '';
+        process.stdin.setRawMode(true);
+        process.stdin.resume();
+        process.stdin.setEncoding('utf8');
+        process.stdin.on('data', (chunk) => {
+            for (const character of chunk) {
+                if (character === '\r' || character === '\n') { process.stdin.setRawMode(false); process.stdin.pause(); process.stdout.write('\n'); resolve(value.trim()); return; }
+                if (character === '\u0003') { process.stdout.write('\n'); process.exit(130); }
+                if (character === '\u007f') value = value.slice(0, -1);
+                else value += character;
+            }
+        });
+    });
+    if (!apiKey) throw new Error('No API key was entered.');
+    if (!await verifyApiKey(jotsuUrl, apiKey)) throw new Error(`${jotsuUrl} did not accept that API key.`);
+    saveApiKey(jotsuUrl, apiKey);
+    process.stdout.write(`Saved. Claude Code can now create and manage your Jotsu apps on ${jotsuUrl} (${credentialsPath()}).\n`);
+}).catch((error) => { process.stderr.write(`jotsu-login: ${error.message}\n`); process.exitCode = 1; });
