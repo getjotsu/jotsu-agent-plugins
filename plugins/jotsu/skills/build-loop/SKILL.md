@@ -1,0 +1,30 @@
+---
+name: build-loop
+description: Build one task of a Jotsu app's current goal with a builder subagent and commit it. Use from the goal loop for each task, or when the person asks to build, retry or fix a specific task.
+---
+
+# Build loop: one task
+
+Read `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md` first.
+
+1. **Start.** In the goal file, set the task's `status` to `active` and `currentTaskId` to its id.
+   Its dependencies must be `complete`. Run `jotsu-plan-validate`. Make sure the dev server
+   responds.
+2. **Build.** Run the `jotsu:builder` agent with a brief that contains only:
+   - the app folder and the goal file path;
+   - the task id, its `brief` and `checks`;
+   - the goal's acceptance scenarios that this task touches;
+   - review gaps to fix, when this is a repair.
+3. **Check what came back.** The builder reports what changed, the checks it ran and their results,
+   and the commit. Confirm with `git log -1 --stat` and `git status` that the commit exists, contains
+   the task's change and the goal file with the task `complete` and `currentTaskId` `null`, and that
+   the working tree is clean. Run `jotsu-plan-validate`.
+4. **When it fails.** If the builder reports a blocker it cannot fix (a missing capability, a
+   product question), keep or discard its uncommitted edits with the person (stash them with a
+   message naming the task if they want to keep them), so the tree is clean. Set the task to
+   `blocked` with a `blocker` and `currentTaskId` to `null`, validate, commit the plan change, and
+   bring the question to the person. If repeated attempts show the approach is wrong, return to
+   the goal loop and re-plan the task instead of retrying.
+
+Intermediate tasks rely on their checks; the goal loop's browser review covers the goal once all its
+tasks are complete.

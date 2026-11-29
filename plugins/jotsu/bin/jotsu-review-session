@@ -1,0 +1,7 @@
+#!/usr/bin/env node
+// Prints a one-hour session token the local Jotsu app accepts for a test team member, made with the app's own
+// JWT_SECRET. Use it as the `auth_token` cookie on http://localhost:5173 (Playwright) or as `Authorization: Bearer` (MCP).
+// Usage: jotsu-review-session [app-directory]
+import('../lib/review-session.mjs').then(({ readAppIdentity, mintReviewSession }) => {
+    process.stdout.write(`${mintReviewSession(readAppIdentity(process.argv[2] ?? process.cwd()))}\n`);
+}).catch((error) => { process.stderr.write(`jotsu-review-session: ${error.message}\n`); process.exitCode = 1; });

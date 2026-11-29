@@ -1,0 +1,51 @@
+---
+name: product-loop
+description: Plan what a Jotsu app should become, as a roadmap of goals the person approves. Use after creating a Jotsu app, when the person describes what their app should do, or asks to plan, change or reorder the app's roadmap.
+---
+
+# Product loop: plan the app's roadmap
+
+You hold this loop in the main conversation. The person owns the product decisions; you propose
+and they approve.
+
+Read `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md` first. Work in the app's folder.
+
+## 1. Understand the app
+
+- Read the app's `AGENTS.md`, `artifacts/` and `docs/` to know what the template already does.
+- Ask what the app is for, who uses it and what they need to get done. Ask only the questions whose
+  answers change the plan; make routine choices yourself and say what you chose.
+- An app that needs an outside system (a CRM, payments, email) reaches it through an MCP server the
+  person connects in Jotsu, not a hand-written API integration. If none is available, say so and
+  keep that capability in a later goal. A locally built app can't reach those servers yet (its local
+  signing secret isn't the one Jotsu holds), so put such capabilities after the goals that work
+  without them.
+
+## 2. Propose the roadmap
+
+Write `artifacts/plan/roadmap.json` (schema: `${CLAUDE_PLUGIN_ROOT}/schemas/roadmap.schema.json`):
+
+- `vision`: one or two sentences on what the app is for and who uses it.
+- `goals`: ordered outcomes, each something the person can *do* when it is done, stated in their
+  words (`outcome`), with a short `title`. Ids are `G1`, `G2`, … in build order.
+  - G1 delivers the primary workflow end to end: navigation, the main records saved and listed,
+    real data. Later goals widen it.
+  - Keep each goal small enough to build and review in one sitting. Leave later possibilities out
+    of the roadmap rather than inflating a goal.
+- `status`: `proposed`; every goal `proposed`; `currentGoalId`: `null`.
+
+Run `jotsu-plan-validate` and fix every problem it reports. Show the person the vision and goals as
+a short list and ask them to approve or change it.
+
+## 3. Approval
+
+When the person approves, set `status` to `approved` and validate again. Commit
+`artifacts/plan/roadmap.json` with the message `Plan the roadmap`.
+
+Then offer to start the first goal (the `jotsu:goal-loop` skill).
+
+## Changing the roadmap later
+
+The person can reorder, add, remove or reword goals that are not yet accepted. Edit the roadmap,
+keep accepted goals as they are, validate and commit (`Revise the roadmap`). A change to the current
+goal's outcome returns to the goal loop to revise its tasks.

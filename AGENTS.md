@@ -16,20 +16,29 @@ in each app's own repository, under `artifacts/plan/`, not in this repo.
 .claude-plugin/marketplace.json     Marketplace definition; lists the plugins and their source paths
 plugins/jotsu/
   .claude-plugin/plugin.json        Plugin manifest (name, version, description)
-  bin/jotsu-plan-validate           CLI; on the user's PATH while the plugin is enabled
-  lib/plan-validate.mjs             Schema checks plus the rules across roadmap and goal files
-  lib/json-schema.mjs               Minimal JSON Schema 2020-12 validator (only the keywords we use)
+  bin/                              CLIs on Claude Code's PATH (not the person's terminal) while the plugin is enabled:
+    jotsu-plan-validate               check an app's loop state
+    jotsu-login                       save the person's Jotsu API key (run by the person, hidden input)
+    jotsu-create-app                  create an app in Jotsu and set up its local repository
+    jotsu-review-session              mint a local test-user session for the reviewer
+  lib/                              the logic behind each CLI (plan-validate, json-schema, create-app,
+                                    jotsu-credentials, review-session)
   schemas/roadmap.schema.json       Schema for artifacts/plan/roadmap.json
   schemas/goal.schema.json          Schema for artifacts/plan/goals/<nn>-<slug>.json
+  skills/                           create-app, product-loop, goal-loop, build-loop
+  agents/                           builder, reviewer
+  reference/local-mode.md           how local work differs from the templates' hosted rules
   test/*.test.mjs                   node:test suites
 ```
 
-Skills, agents, hooks and MCP configuration go in the standard Claude Code
-plugin locations under `plugins/jotsu/` (`skills/`, `agents/`, `hooks/`,
-`.mcp.json`). None exist yet.
+Hooks and MCP configuration go in the standard Claude Code plugin locations
+under `plugins/jotsu/` (`hooks/`, `.mcp.json`). None exist yet.
 
 ## Hard rules
 
+- **Never handle the person's API key in the conversation.** Only `jotsu-login`
+  reads it (from the person's own terminal); other CLIs read the saved file or
+  `JOTSU_API_KEY` and never print it.
 - **No runtime dependencies.** The plugin runs on users' machines with only
   Node. Use only `node:` built-ins; don't add packages to `package.json` or
   vendor libraries. That's why `json-schema.mjs` exists.
@@ -50,7 +59,7 @@ step.
 - `json-schema.mjs` supports only the keywords listed in its `SUPPORTED` set
   and throws on anything else. If a schema needs a new keyword, implement it
   there, with tests, in the same change.
-- Rules that span records (one current goal, id ownership such as `G1-T2` and
+- Rules that span records (at most one active goal and a started current goal, id ownership such as `G1-T2` and
   `G1-A1`, dependencies that exist and don't cycle, statuses that agree between
   roadmap and goal files, goal file names matching their id) belong in
   `plan-validate.mjs`, not the schemas.
