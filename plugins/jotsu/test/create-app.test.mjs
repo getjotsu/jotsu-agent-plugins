@@ -21,9 +21,13 @@ async function fixture(t) {
         request.on('data', (chunk) => { body += chunk; });
         request.on('end', () => {
             requests.push({ method: request.method, path: request.url, key: request.headers['x-api-key'], body: body && JSON.parse(body) });
-            const ok = request.headers['x-api-key'] === KEY && request.url === '/api/apps/local';
-            response.writeHead(ok ? 201 : 400, { 'content-type': 'application/json' });
-            response.end(JSON.stringify(ok ? { ok: true, status: 201, appId: 'app-1' } : { ok: false, error: 'Choose a known application template.' }));
+            const parsed = body ? JSON.parse(body) : {};
+            const [status, answer] = request.url === '/api/keys/verify' ? [200, { valid: parsed.key === KEY }]
+                : request.headers['x-api-key'] !== KEY ? [401, { error: 'Invalid API key.' }]
+                    : parsed.templateId !== 'internal-app' ? [400, { ok: false, error: 'Choose a known application template.' }]
+                        : [201, { ok: true, status: 201, appId: 'app-1' }];
+            response.writeHead(status, { 'content-type': 'application/json' });
+            response.end(JSON.stringify(answer));
         });
     });
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -63,14 +67,14 @@ test('without a key it asks for jotsu-login and calls nothing', async (t) => {
     const f = await fixture(t);
     const result = await f.run(['--title', 'Field Notes', '--template', 'internal-app']);
     assert.equal(result.code, 1);
-    assert.match(result.output, /run `jotsu-login --url http:\/\/127\.0\.0\.1:\d+` in their own terminal/);
+    assert.match(result.output, /The person runs this in their own terminal:\n  '\/\S+node' '\/\S+\/bin\/jotsu-login' --url http:\/\/127\.0\.0\.1:\d+/);
     assert.deepEqual(f.requests, []);
 });
 
 test('relays a Jotsu rejection, and a failed setup names the app to set up again with --app', async (t) => {
     const f = await fixture(t);
     await f.saveKey();
-    const rejected = await f.run(['--title', 'Field Notes', '--template', 'nope'], { JOTSU_API_KEY: 'wrong' });
+    const rejected = await f.run(['--title', 'Field Notes', '--template', 'nope']);
     assert.equal(rejected.code, 1);
     assert.match(rejected.output, /Jotsu did not create the app \(400\): Choose a known application template\./);
 
@@ -80,6 +84,44 @@ test('relays a Jotsu rejection, and a failed setup names the app to set up again
 
     const again = await f.run(['--app', 'app-1']);
     assert.equal(again.code, 0, again.output);
-    assert.equal(f.requests.length, 2, 'setting up an existing app creates nothing in Jotsu');
+    assert.equal(f.requests.filter((request) => request.path === '/api/apps/local').length, 2,
+        'setting up an existing app creates nothing in Jotsu');
     assert.deepEqual(f.setup().args, ['--url', f.url, '--app', 'app-1', '--no-dev']);
+});
+
+test('jotsu-login --check reports a saved valid key without printing it', async (t) => {
+    const f = await fixture(t);
+    const LOGIN = join(dirname(BIN), 'jotsu-login');
+    const check = () => promisify(execFile)(process.execPath, [LOGIN, '--check', '--url', f.url], { env: { ...process.env, JOTSU_API_KEY: '', XDG_CONFIG_HOME: f.config } })
+        .then(({ stdout }) => ({ code: 0, output: stdout }), (error) => ({ code: error.code, output: error.stderr }));
+    const missing = await check();
+    assert.equal(missing.code, 1);
+    assert.match(missing.output, /No Jotsu API key is saved for http:\/\/127\.0\.0\.1:\d+\. The person runs this in their own terminal:\n  '\/\S+node' '\/\S+\/bin\/jotsu-login' --url/);
+    await f.saveKey();
+    const saved = await check();
+    assert.deepEqual([saved.code, saved.output.includes(KEY)], [0, false]);
+    assert.match(saved.output, /A valid Jotsu API key is saved/);
+});
+
+test('without create-app available it stops before creating anything in Jotsu', async (t) => {
+    const f = await fixture(t);
+    await f.saveKey();
+    // A stub npm that finds no such package, ahead of the real one on PATH.
+    const stubs = mkdtempSync(join(tmpdir(), 'jotsu-npm-'));
+    t.after(() => rmSync(stubs, { force: true, recursive: true }));
+    writeFileSync(join(stubs, 'npm'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+    const result = await f.run(['--title', 'Field Notes', '--template', 'internal-app'],
+        { JOTSU_CREATE_APP_CLI: '', PATH: `${stubs}:${process.env.PATH}` });
+    assert.equal(result.code, 1);
+    assert.match(result.output, /could not be found or reached on npm\. Set JOTSU_CREATE_APP_CLI .*nothing was created\./);
+    assert.deepEqual(f.requests, []);
+});
+
+test('reads a hidden line: backspace edits, enter ends, nothing is echoed', async () => {
+    const { readHiddenLine } = await import('../lib/jotsu-credentials.mjs');
+    const { PassThrough } = await import('node:stream');
+    const stdin = Object.assign(new PassThrough(), { setRawMode() {} });
+    const line = readHiddenLine(stdin);
+    stdin.write('abx\u007fc\r');
+    assert.equal(await line, 'abc');
 });

@@ -1,6 +1,6 @@
-import { spawn } from 'node:child_process';
-import { parseArgs } from 'node:util';
-import { normalizeJotsuUrl, readApiKey } from './jotsu-credentials.mjs';
+import { execFile, spawn } from 'node:child_process';
+import { parseArgs, promisify } from 'node:util';
+import { loginCommand, normalizeJotsuUrl, readApiKey } from './jotsu-credentials.mjs';
 
 /** create-app 1.2.0 is the first that reads resource ids from the app itself. */
 const CREATE_APP_PACKAGE = '@jotsu/create-app@^1.2.0';
@@ -14,10 +14,12 @@ export async function main(argv) {
     }
     const jotsuUrl = normalizeJotsuUrl(values.url);
     const apiKey = readApiKey(jotsuUrl);
-    if (!apiKey) throw new Error(`No Jotsu API key for ${jotsuUrl}. Ask the person to run \`jotsu-login${values.url ? ` --url ${jotsuUrl}` : ''}\` in their own terminal.`);
+    if (!apiKey) throw new Error(`No Jotsu API key for ${jotsuUrl}. The person runs this in their own terminal:\n  ${loginCommand(jotsuUrl)}`);
 
-    const appId = values.app?.trim() || await createInJotsu(jotsuUrl, apiKey, values.title.trim(), values.template.trim());
     const cli = process.env.JOTSU_CREATE_APP_CLI;
+    // Check that local setup can run before creating anything in Jotsu, so a failure leaves no app behind.
+    if (!cli) await requirePublishedCreateApp();
+    const appId = values.app?.trim() || await createInJotsu(jotsuUrl, apiKey, values.title.trim(), values.template.trim());
     const [command, args] = cli ? [process.execPath, [cli]] : ['npx', ['--yes', CREATE_APP_PACKAGE]];
     const setupArgs = [...args, '--url', jotsuUrl, '--app', appId, '--no-dev', ...(values.dir ? [values.dir] : [])];
     const code = await new Promise((resolve, reject) => {
@@ -29,6 +31,15 @@ export async function main(argv) {
         throw new Error(`Local setup failed (exit ${code}). The Jotsu app ${appId} exists; fix the problem, remove the partly created folder and rerun with --app ${appId}.`);
     }
     process.stdout.write(`App ID: ${appId}\n`);
+}
+
+async function requirePublishedCreateApp() {
+    let version = '';
+    try { version = (await promisify(execFile)('npm', ['view', CREATE_APP_PACKAGE, 'version'], { encoding: 'utf8' })).stdout.trim(); }
+    catch { version = ''; }
+    if (!version) {
+        throw new Error(`${CREATE_APP_PACKAGE} could not be found or reached on npm. Set JOTSU_CREATE_APP_CLI to a locally built create-app (dist/cli.js); nothing was created.`);
+    }
 }
 
 async function createInJotsu(jotsuUrl, apiKey, title, templateId) {
