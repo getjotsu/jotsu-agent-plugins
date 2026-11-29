@@ -20,7 +20,7 @@ plugins/jotsu/
     jotsu-plan-validate               check an app's loop state
     jotsu-login                       save the person's Jotsu API key (run by the person, hidden input)
     jotsu-create-app                  create an app in Jotsu and set up its local repository
-    jotsu-review-session              mint a local test-user session for the reviewer
+    jotsu-review-session              mint a local test-user session for the builder and reviewer
   lib/                              the logic behind each CLI (plan-validate, json-schema, create-app,
                                     jotsu-credentials, review-session)
   schemas/roadmap.schema.json       Schema for artifacts/plan/roadmap.json

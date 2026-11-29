@@ -15,9 +15,10 @@ working tree (commit or set aside unrelated changes with the person first).
 
 - Run `jotsu-plan-validate`. The roadmap must be `approved`; if it is not, use `jotsu:product-loop`.
 - If `currentGoalId` names a goal, continue it. Otherwise offer to resume a `paused` or `blocked`
-  goal whose cause is gone, or take the first `proposed` goal. Ask the person to confirm, set the
-  goal's status to `active` in the roadmap (and its goal file, when it has one) and set
-  `currentGoalId`. A new goal's file is written in step 2; validate once it exists.
+  goal whose cause is gone, or take the first `proposed` goal. Ask the person to confirm unless they
+  already asked for that goal, then set the goal's status to `active` in the roadmap (and its goal
+  file, when it has one) and set `currentGoalId`. A new goal's file is written in step 2; validate
+  once it exists.
 
 ## 2. Plan the goal
 
@@ -26,7 +27,9 @@ Write `artifacts/plan/goals/<nn>-<slug>.json` (schema:
 
 - `title`, `outcome` and `status` match the roadmap.
 - `contract`: the product behavior this goal makes true, in a few sentences. When it adds lasting
-  product rules, write them in the app's `artifacts/` as well.
+  product rules, write them in the app's `artifacts/contract/` as well. The template accepts only
+  `contract`, `instructions`, `reference`, `playbooks` and `plan` under `artifacts/`; any other folder
+  breaks every page.
 - `acceptanceScenarios` (`G1-A1`, …): what the person does and observes when the goal works,
   including saving, reloading, empty and error states that matter, and the app's MCP interface when
   the goal changes data. Freeze them now: building must not weaken them.

@@ -28,7 +28,12 @@ work. Those rules bind you, with the local-mode exceptions.
 
 - Make sure the dev server responds (local mode); start it if it does not.
 - Exercise the change the way a person would reach it: the page, action or MCP call, not only an
-  internal function. Add or update tests that prove the observable change.
+  internal function. To sign in, run `jotsu-review-session` in the app folder and use the session as
+  the `auth_token` cookie for `localhost` (path `/`), or as `Authorization: Bearer <token>` on `/mcp`.
+  In a `customer-app` that session is the app's team; for customer-area changes, leave it out and
+  sign up or sign in as a customer through the app's own pages. Never use the person's Jotsu
+  password, and never print the token. Test with data you create and name clearly; leave the
+  person's records alone. Add or update tests that prove the observable change.
 - Run every command in the task's `checks`, at least `npm run typecheck` and `npm test`. Fix every
   failure, including ones that look unrelated, by finding its cause; read `.jotsu/dev.log` for
   runtime errors. Never weaken or skip a check to make it pass.
