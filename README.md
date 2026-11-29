@@ -35,7 +35,7 @@ An app's roadmap and goals live in its own repository as typed JSON:
 
 `jotsu-plan-validate [app-directory]` (in the plugin's `bin/`, on Claude Code's
 path while the plugin is enabled) checks both against their schemas and the
-rules across them: one current goal, task and scenario ids owned by their goal,
+rules across them: at most one active goal and a current goal that has started, task and scenario ids owned by their goal,
 dependencies that exist and form no cycle, and statuses that agree. It needs
 only Node.
 
