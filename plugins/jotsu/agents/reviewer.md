@@ -55,9 +55,9 @@ For scenarios that change data, also exercise the app's MCP interface. The app's
 `scripts/test/mcp-readiness.ts` shows the handshake it expects (`initialize`, then the
 `mcp-session-id` header, with `Accept: application/json, text/event-stream`). List the tools, call
 the relevant ones with your session, and check the results agree with what the browser shows. In a
-`customer-app`, also call a team-only tool as a signed-in customer (send the app's customer session
-cookie as the `Cookie` header, not a Bearer token): it must be denied,
-and a result that exposes team data to a customer is a failure.
+`customer-app`, also call `/mcp` as a signed-in customer (send the app's customer session cookie as
+the `Cookie` header, not a Bearer token): it must be refused, and any result that exposes app data
+to a customer is a failure.
 
 If your session is denied with "This organization cannot access this app's data", the app's
 `workers/mcp-authorization.ts` still requires an owner-organization binding that local apps don't
