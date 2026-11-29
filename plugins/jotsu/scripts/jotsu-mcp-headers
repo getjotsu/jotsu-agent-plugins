@@ -1,0 +1,6 @@
+#!/usr/bin/env node
+// Claude Code's headersHelper for Jotsu's MCP interface (.mcp.json): prints the API-key header as JSON.
+// It is the plugin's one program that writes the key, and only for Claude Code; it is not on the agent's PATH.
+import('../lib/mcp-headers.mjs').then(({ mcpHeaders }) => {
+    process.stdout.write(`${JSON.stringify(mcpHeaders())}\n`);
+}).catch((error) => { process.stderr.write(`jotsu-mcp-headers: ${error.message}\n`); process.exitCode = 1; });

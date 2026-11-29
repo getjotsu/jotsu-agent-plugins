@@ -18,6 +18,13 @@ In Claude Code:
 In the Claude desktop app's Code tab, use **+ → Add plugins** after adding the
 marketplace.
 
+## Jotsu tools in Claude Code
+
+The plugin connects Claude Code to Jotsu's MCP interface at `https://jotsu.com/mcp` (or
+`$JOTSU_URL/mcp`) with the organization API key saved by `jotsu-login`. Claude can then list,
+create and delete apps, manage their environment variables and check their deployment. Start
+Claude Code with `JOTSU_URL=http://localhost:5959` to use a local Jotsu site.
+
 ## Layout
 
 - `.claude-plugin/marketplace.json`: the marketplace definition.

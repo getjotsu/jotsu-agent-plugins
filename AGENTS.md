@@ -22,23 +22,26 @@ plugins/jotsu/
     jotsu-create-app                  create an app in Jotsu and set up its local repository
     jotsu-review-session              mint a local test-user session for the builder and reviewer
   lib/                              the logic behind each CLI (plan-validate, json-schema, create-app,
-                                    jotsu-credentials, review-session)
+                                    jotsu-credentials, review-session, mcp-headers)
+  scripts/jotsu-mcp-headers         Claude Code's headersHelper for .mcp.json; off the agent's PATH
   schemas/roadmap.schema.json       Schema for artifacts/plan/roadmap.json
   schemas/goal.schema.json          Schema for artifacts/plan/goals/<nn>-<slug>.json
-  skills/                           create-app, product-loop, goal-loop, build-loop
+  skills/                           create-app, product-loop, goal-loop, build-loop, manage-app, deploy
+  .mcp.json                         Jotsu's MCP interface at ${JOTSU_URL:-https://jotsu.com}/mcp
   agents/                           builder, reviewer
   reference/local-mode.md           how local work differs from the templates' hosted rules
   test/*.test.mjs                   node:test suites
 ```
 
-Hooks and MCP configuration go in the standard Claude Code plugin locations
-under `plugins/jotsu/` (`hooks/`, `.mcp.json`). None exist yet.
+Hooks go in the standard Claude Code plugin location, `plugins/jotsu/hooks/`. None exist yet.
 
 ## Hard rules
 
 - **Never handle the person's API key in the conversation.** Only `jotsu-login`
   reads it (from the person's own terminal); other CLIs read the saved file or
-  `JOTSU_API_KEY` and never print it.
+  `JOTSU_API_KEY` and never print it. The one exception is
+  `scripts/jotsu-mcp-headers`, which writes the key to Claude Code as the MCP
+  headersHelper; keep it out of `bin/` so the agent can't run it.
 - **No runtime dependencies.** The plugin runs on users' machines with only
   Node. Use only `node:` built-ins; don't add packages to `package.json` or
   vendor libraries. That's why `json-schema.mjs` exists.

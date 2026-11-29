@@ -4,8 +4,8 @@ import { resolve } from 'node:path';
 import { parseArgs, promisify } from 'node:util';
 import { loginCommand, normalizeJotsuUrl, readApiKey } from './jotsu-credentials.mjs';
 
-/** create-app 1.2.0 is the first that reads resource ids from the app itself. */
-const CREATE_APP_PACKAGE = '@jotsu/create-app@^1.2.0';
+/** create-app 1.3.0 is the first that names the app after its title. */
+const CREATE_APP_PACKAGE = '@jotsu/create-app@^1.3.0';
 
 export async function main(argv) {
     const { values } = parseArgs({ args: argv, options: {

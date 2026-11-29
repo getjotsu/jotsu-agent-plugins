@@ -1,0 +1,9 @@
+{
+    "mcpServers": {
+        "jotsu": {
+            "type": "http",
+            "url": "${JOTSU_URL:-https://jotsu.com}/mcp",
+            "headersHelper": "${CLAUDE_PLUGIN_ROOT}/scripts/jotsu-mcp-headers"
+        }
+    }
+}
