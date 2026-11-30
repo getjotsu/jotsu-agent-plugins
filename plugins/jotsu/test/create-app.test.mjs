@@ -11,7 +11,7 @@ import { promisify } from 'node:util';
 const BIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'jotsu-create-app');
 const KEY = 'jotsu_test_key_123';
 
-/** A Jotsu site that accepts KEY for POST /api/apps/local, and a create-app stand-in that records how it was run. */
+/** A Jotsu site that accepts KEY for POST /api/apps/local, and a `jotsu` CLI stand-in that records how it was run. */
 async function fixture(t) {
     const root = mkdtempSync(join(tmpdir(), 'jotsu-create-'));
     t.after(() => rmSync(root, { force: true, recursive: true }));
@@ -32,7 +32,7 @@ async function fixture(t) {
     });
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     t.after(() => server.close());
-    const cli = join(root, 'fake-create-app.mjs');
+    const cli = join(root, 'fake-jotsu-cli.mjs');
     writeFileSync(cli, `import { writeFileSync } from 'node:fs';
 writeFileSync(${JSON.stringify(join(root, 'setup.json'))}, JSON.stringify({ args: process.argv.slice(2), key: process.env.JOTSU_API_KEY }));
 process.exit(process.env.FAKE_SETUP_EXIT ? Number(process.env.FAKE_SETUP_EXIT) : 0);\n`);
@@ -40,7 +40,7 @@ process.exit(process.env.FAKE_SETUP_EXIT ? Number(process.env.FAKE_SETUP_EXIT) :
     const config = join(root, 'config');
     const run = (args, env = {}) => promisify(execFile)(process.execPath, [BIN, '--url', url, ...args], {
         cwd: root,
-        env: { ...process.env, JOTSU_API_KEY: '', XDG_CONFIG_HOME: config, JOTSU_CREATE_APP_CLI: cli, ...env },
+        env: { ...process.env, JOTSU_API_KEY: '', XDG_CONFIG_HOME: config, JOTSU_CLI: cli, ...env },
     }).then(({ stdout, stderr }) => ({ code: 0, output: stdout + stderr }), (error) => ({ code: error.code, output: error.stdout + error.stderr }));
     const saveKey = async () => {
         const { saveApiKey } = await import('../lib/jotsu-credentials.mjs');
@@ -52,14 +52,14 @@ process.exit(process.env.FAKE_SETUP_EXIT ? Number(process.env.FAKE_SETUP_EXIT) :
     return { config, requests, root, run, saveKey, setup, url };
 }
 
-test('creates the app with the saved key, then runs create-app for it without printing the key', async (t) => {
+test('creates the app with the saved key, then runs `jotsu clone` for it without printing the key', async (t) => {
     const f = await fixture(t);
     await f.saveKey();
     assert.equal(statSync(join(f.config, 'jotsu', 'credentials.json')).mode & 0o777, 0o600);
     const result = await f.run(['--title', 'Field Notes', '--template', 'internal-app', '--dir', 'field-notes']);
     assert.equal(result.code, 0, result.output);
     assert.deepEqual(f.requests, [{ method: 'POST', path: '/api/apps/local', key: KEY, body: { templateId: 'internal-app', title: 'Field Notes' } }]);
-    assert.deepEqual(f.setup(), { args: ['--url', f.url, '--app', 'app-1', '--no-dev', 'field-notes'], key: KEY });
+    assert.deepEqual(f.setup(), { args: ['clone', '--url', f.url, '--app', 'app-1', '--no-dev', 'field-notes'], key: KEY });
     assert.match(result.output, /App ID: app-1/);
     assert.ok(!result.output.includes(KEY), 'the API key is never printed');
 });
@@ -82,13 +82,13 @@ test('relays a Jotsu rejection, and a failed setup names the app to set up again
     const failed = await f.run(['--title', 'Field Notes', '--template', 'internal-app'], { FAKE_SETUP_EXIT: '3' });
     assert.equal(failed.code, 1);
     assert.match(failed.output, /Local setup failed \(exit 3\)\. The Jotsu app app-1 exists; .*\/field-notes\), then rerun with --app app-1 --dir field-notes\./);
-    assert.deepEqual(f.setup().args, ['--url', f.url, '--app', 'app-1', '--no-dev', 'field-notes']);
+    assert.deepEqual(f.setup().args, ['clone', '--url', f.url, '--app', 'app-1', '--no-dev', 'field-notes']);
 
     const again = await f.run(['--app', 'app-1']);
     assert.equal(again.code, 0, again.output);
     assert.equal(f.requests.filter((request) => request.path === '/api/apps/local').length, 2,
         'setting up an existing app creates nothing in Jotsu');
-    assert.deepEqual(f.setup().args, ['--url', f.url, '--app', 'app-1', '--no-dev']);
+    assert.deepEqual(f.setup().args, ['clone', '--url', f.url, '--app', 'app-1', '--no-dev']);
 });
 
 test('jotsu-login --check reports a saved valid key without printing it', async (t) => {
@@ -105,7 +105,7 @@ test('jotsu-login --check reports a saved valid key without printing it', async 
     assert.match(saved.output, /A valid Jotsu API key is saved/);
 });
 
-test('without create-app available it stops before creating anything in Jotsu', async (t) => {
+test('without @jotsu/cli available it stops before creating anything in Jotsu', async (t) => {
     const f = await fixture(t);
     await f.saveKey();
     // A stub npm that finds no such package, ahead of the real one on PATH.
@@ -113,13 +113,13 @@ test('without create-app available it stops before creating anything in Jotsu', 
     t.after(() => rmSync(stubs, { force: true, recursive: true }));
     writeFileSync(join(stubs, 'npm'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
     const result = await f.run(['--title', 'Field Notes', '--template', 'internal-app'],
-        { JOTSU_CREATE_APP_CLI: '', PATH: `${stubs}:${process.env.PATH}` });
+        { JOTSU_CLI: '', PATH: `${stubs}:${process.env.PATH}` });
     assert.equal(result.code, 1);
-    assert.match(result.output, /could not be found or reached on npm\. Set JOTSU_CREATE_APP_CLI .*nothing was created\./);
+    assert.match(result.output, /@jotsu\/cli@\^0\.3\.0 could not be found or reached on npm\. Set JOTSU_CLI .*nothing was created\./);
     assert.deepEqual(f.requests, []);
 });
 
-test('a non-empty folder or missing local create-app stops before Jotsu creates anything; a failed setup names its folder', async (t) => {
+test('a non-empty folder or missing local CLI stops before Jotsu creates anything; a failed setup names its folder', async (t) => {
     const f = await fixture(t);
     await f.saveKey();
     mkdirSync(join(f.root, 'field-notes'));
@@ -128,9 +128,9 @@ test('a non-empty folder or missing local create-app stops before Jotsu creates 
     assert.equal(occupied.code, 1);
     assert.match(occupied.output, /\/field-notes already exists and is not an empty folder\. Choose another --dir; nothing was created\./);
     const missing = await f.run(['--title', 'Field Notes', '--template', 'internal-app', '--dir', 'elsewhere'],
-        { JOTSU_CREATE_APP_CLI: join(f.root, 'missing.mjs') });
+        { JOTSU_CLI: join(f.root, 'missing.mjs') });
     assert.equal(missing.code, 1);
-    assert.match(missing.output, /JOTSU_CREATE_APP_CLI does not exist: .*missing\.mjs\. Nothing was created\./);
+    assert.match(missing.output, /JOTSU_CLI does not exist: .*missing\.mjs\. Nothing was created\./);
     assert.deepEqual(f.requests, []);
     assert.equal(readFileSync(join(f.root, 'field-notes', 'notes.txt'), 'utf8'), 'kept');
 
@@ -138,7 +138,7 @@ test('a non-empty folder or missing local create-app stops before Jotsu creates 
     assert.match(spaced.output, /rerun with --app app-1 --dir 'Bob'\\''s App'\./);
     const symbols = await f.run(['--title', '🚀', '--template', 'internal-app'], { FAKE_SETUP_EXIT: '2' });
     assert.match(symbols.output, /\/app-1\), then rerun with --app app-1 --dir app-1\./);
-    assert.deepEqual(f.setup().args, ['--url', f.url, '--app', 'app-1', '--no-dev', 'app-1']);
+    assert.deepEqual(f.setup().args, ['clone', '--url', f.url, '--app', 'app-1', '--no-dev', 'app-1']);
 });
 
 test('reads a hidden line: backspace edits, enter ends, nothing is echoed', async () => {

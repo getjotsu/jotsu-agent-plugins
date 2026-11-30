@@ -21,8 +21,8 @@ plugins/jotsu/
     jotsu-login                       save the person's Jotsu API key (run by the person, hidden input)
     jotsu-create-app                  create an app in Jotsu and set up its local repository
     jotsu-review-session              mint a local test-user session for the builder and reviewer
-  lib/                              the logic behind each CLI (plan-validate, json-schema, create-app,
-                                    jotsu-credentials, review-session, mcp-headers)
+  lib/                              the logic behind each CLI (plan-validate, json-schema, create-app
+                                    (runs `jotsu clone`), jotsu-credentials, review-session, mcp-headers)
   scripts/jotsu-mcp-headers         Claude Code's headersHelper for .mcp.json; off the agent's PATH
   schemas/roadmap.schema.json       Schema for artifacts/plan/roadmap.json
   schemas/goal.schema.json          Schema for artifacts/plan/goals/<nn>-<slug>.json

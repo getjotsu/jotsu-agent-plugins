@@ -66,8 +66,8 @@ jotsu-create-app --title "<name>" --template <template> [--url <site>] [--dir <f
 If the app already exists in Jotsu (for example made with the `jotsu` MCP tool `create_app`), set
 it up with `jotsu-create-app --app <id> [--url <site>]` instead; don't create it again.
 
-It first checks that `@jotsu/create-app` can run. Then it creates the app in Jotsu, with its
-development database, key-value store, storage and sign-in client. Then `@jotsu/create-app`:
+It first checks that `@jotsu/cli` can run. Then it creates the app in Jotsu, with its
+development database, key-value store, storage and sign-in client. Then `jotsu clone` (from `@jotsu/cli`):
 
 - downloads the template into a new folder;
 - writes the Cloudflare bindings, `.env` and `.dev.vars` (git-ignored, readable only by the person);
@@ -75,10 +75,10 @@ development database, key-value store, storage and sign-in client. Then `@jotsu/
 - type-checks and builds the app;
 - makes the initial Git commit.
 
-`JOTSU_CREATE_APP_CLI=<path>/dist/cli.js` uses a locally built `create-app` instead of npm's.
+`JOTSU_CLI=<path>/dist/cli.js` uses a locally built `@jotsu/cli` instead of npm's.
 
 The folder is `--dir`, or the title's a–z letters and digits in lowercase, joined by dashes (the
-app ID if it has none). If it already has files, or create-app
+app ID if it has none). If it already has files, or `@jotsu/cli`
 can't be found, the command stops before Jotsu creates anything; choose another `--dir` or fix the
 cause.
 

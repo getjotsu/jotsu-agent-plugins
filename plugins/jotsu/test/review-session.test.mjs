@@ -40,7 +40,7 @@ test('mints a team-member session for this app, signed with its local JWT_SECRET
 });
 
 test('explains a folder that is not a set-up Jotsu app', (t) => {
-    assert.match(run([appFolder(t)]).stderr, /has no \.dev\.vars; run this in a Jotsu app folder set up by create-app/);
+    assert.match(run([appFolder(t)]).stderr, /has no \.dev\.vars; run this in a Jotsu app folder set up by jotsu-create-app \(jotsu clone\)/);
 });
 
 test('names a value .dev.vars is missing', (t) => {

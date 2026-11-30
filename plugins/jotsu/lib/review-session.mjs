@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** Reads KEY=value pairs, as create-app writes them to .dev.vars. */
+/** Reads KEY=value pairs, as `jotsu clone` writes them to .dev.vars. */
 function readEnvFile(path) {
     const values = {};
     for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
@@ -21,11 +21,11 @@ export function readAppIdentity(appRoot) {
     try {
         env = readEnvFile(join(appRoot, '.dev.vars'));
     } catch (error) {
-        if (error.code === 'ENOENT') throw new Error(`${appRoot} has no .dev.vars; run this in a Jotsu app folder set up by create-app.`);
+        if (error.code === 'ENOENT') throw new Error(`${appRoot} has no .dev.vars; run this in a Jotsu app folder set up by jotsu-create-app (jotsu clone).`);
         throw error;
     }
     for (const name of ['APP_ID', 'JWT_SECRET']) {
-        if (!env[name]) throw new Error(`The app's .dev.vars has no ${name}; set the app up again with @jotsu/create-app 1.2.0 or later.`);
+        if (!env[name]) throw new Error(`The app's .dev.vars has no ${name}; set the app up again with @jotsu/cli 0.3.0 or later.`);
     }
     return { appId: env.APP_ID, jwtSecret: env.JWT_SECRET };
 }
