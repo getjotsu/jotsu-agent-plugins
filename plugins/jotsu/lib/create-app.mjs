@@ -14,7 +14,7 @@ export async function main(argv) {
     if (!values.app && (!values.title?.trim() || !values.template?.trim())) {
         throw new Error('--title and --template are required (or --app <id> to set up an app that already exists).');
     }
-    const jotsuUrl = normalizeJotsuUrl(values.url);
+    const jotsuUrl = normalizeJotsuUrl(values.url || process.env.JOTSU_URL);
     const apiKey = readApiKey(jotsuUrl);
     if (!apiKey) throw new Error(`No Jotsu API key for ${jotsuUrl}. The person runs this in their own terminal:\n  ${loginCommand(jotsuUrl)}`);
 

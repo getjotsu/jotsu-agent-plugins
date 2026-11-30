@@ -63,6 +63,9 @@ From the folder that should contain the new app (not inside another Git reposito
 jotsu-create-app --title "<name>" --template <template> [--url <site>] [--dir <folder>]
 ```
 
+If the app already exists in Jotsu (for example made with the `jotsu` MCP tool `create_app`), set
+it up with `jotsu-create-app --app <id> [--url <site>]` instead; don't create it again.
+
 It first checks that `@jotsu/create-app` can run. Then it creates the app in Jotsu, with its
 development database, key-value store, storage and sign-in client. Then `@jotsu/create-app`:
 

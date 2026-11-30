@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Saves the person's Jotsu API key for a Jotsu site without showing it. The person runs this in their own terminal.
+// The site is --url, else JOTSU_URL, else https://jotsu.com.
 // Usage: jotsu-login [--url <jotsu-url>]          ask for the key (hidden) and save it
 //        jotsu-login --check [--url <jotsu-url>]  report whether a valid key is saved (for Claude Code)
 import('../lib/jotsu-credentials.mjs').then(async (credentials) => {
     const { parseArgs } = await import('node:util');
     const { values } = parseArgs({ args: process.argv.slice(2), options: { url: { type: 'string' }, check: { type: 'boolean' } } });
-    const jotsuUrl = credentials.normalizeJotsuUrl(values.url);
+    const jotsuUrl = credentials.normalizeJotsuUrl(values.url || process.env.JOTSU_URL);
     if (values.check) {
         const result = await credentials.checkLogin(jotsuUrl);
         process[result.ok ? 'stdout' : 'stderr'].write(`${result.message}\n`);

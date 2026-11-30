@@ -1,8 +1,8 @@
 import { loginCommand, normalizeJotsuUrl, readApiKey } from './jotsu-credentials.mjs';
 
 /**
- * The headers Claude Code sends to Jotsu's MCP interface: the saved API key for the site it dials
- * (CLAUDE_CODE_MCP_SERVER_URL, which Claude Code sets from .mcp.json's url). Throws, naming jotsu-login, when no key is saved.
+ * The headers Claude Code sends to Jotsu's MCP interface: JOTSU_API_KEY when set, else the saved API key for the site it
+ * dials (CLAUDE_CODE_MCP_SERVER_URL, which Claude Code sets from .mcp.json's url). Throws, naming jotsu-login, when there is none.
  */
 export function mcpHeaders(environment = process.env) {
     const dialed = environment.CLAUDE_CODE_MCP_SERVER_URL;
