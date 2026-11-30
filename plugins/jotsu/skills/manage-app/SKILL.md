@@ -29,6 +29,8 @@ app's name with the person before you change anything.
   `expectedVersion`; each change returns the new `version`, so use the one the last list or
   change returned. If Jotsu says the version changed, list again and show the person what changed
   before retrying.
+- An app built on this machine is not redeployed by a change (`redeploysProduction` is false): its
+  deployed version picks the change up at its next deploy (`jotsu:deploy`). Say so when it is deployed.
 - When `redeploysProduction` is true, the change redeploys the live app. Ask the person first, and
   pass `impactAcknowledged: true` only after they agree.
 - Mark keys, tokens and passwords as secrets (`isSecret: true`). Take a secret value from the
