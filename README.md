@@ -15,8 +15,9 @@ In Claude Code:
 /plugin install jotsu@Jotsu
 ```
 
-In the Claude desktop app's Code tab, use **+ → Add plugins** after adding the
-marketplace.
+In the Claude desktop app, open **Settings → Plugins** (entering `/plugin` in the Code tab opens
+it too), choose **Add → Add marketplace** and enter `getjotsu/jotsu-agent-plugins`. Then install
+**Jotsu** from that marketplace's list, and start a new session to use it.
 
 The marketplace was named `jotsu` before plugin 0.6.1. If you installed `jotsu@jotsu`, remove
 that marketplace and add this one again, then install `jotsu@Jotsu`:
