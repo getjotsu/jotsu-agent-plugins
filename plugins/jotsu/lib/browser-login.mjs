@@ -6,14 +6,17 @@ import { slugFolder } from './jotsu-credentials.mjs';
 
 /** How long to wait for the person to approve in the browser. */
 const APPROVAL_TIMEOUT_MS = 5 * 60_000;
-/** Jotsu names the key "<client_name> <YYYY-MM-DD>" and accepts a client_name of at most 21 characters. */
-const MAX_CLIENT_NAME_LENGTH = 21;
+/**
+ * Jotsu names the key "<client_name> <YYYY-MM-DD>" within 64 characters, shortening a longer client_name (it accepts up
+ * to 100), so 53 is the longest name kept whole.
+ */
+const MAX_CLIENT_NAME_LENGTH = 53;
 
 const base64Url = (bytes) => Buffer.from(bytes).toString('base64url');
 
-/** "Claude on <host>", the host cut to fit Jotsu's limit, so the person can tell their machines' keys apart. */
+/** "Claude Code on <host>", the host cut to fit Jotsu's limit, so the person can tell their machines' keys apart. */
 export function clientName(host = hostname()) {
-    const prefix = 'Claude on ';
+    const prefix = 'Claude Code on ';
     const short = host.split('.')[0].replace(/[^\w-]/g, '').slice(0, MAX_CLIENT_NAME_LENGTH - prefix.length).replace(/-+$/, '');
     return short ? `${prefix}${short}` : 'Claude Code';
 }

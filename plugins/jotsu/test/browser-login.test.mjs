@@ -90,7 +90,7 @@ test('approving in the browser saves the key under its organization without prin
     assert.match(challenge, /^[A-Za-z0-9_-]{43}$/);
     assert.equal(rest.code_challenge_method, 'S256');
     assert.equal(rest.org, 'acme');
-    assert.ok(rest.client_name.length <= 21 && rest.client_name.startsWith('Claude'), rest.client_name);
+    assert.ok(rest.client_name.length <= 53 && rest.client_name.startsWith('Claude Code'), rest.client_name);
     assert.match(f.site.exchanges[0].code_verifier, /^[A-Za-z0-9_-]{43,128}$/);
 
     const browsed = await f.browsed();
@@ -137,8 +137,10 @@ test('without an approval it gives up after the timeout and closes its listener'
     await assert.rejects(fetch(callback), 'the listener is closed');
 });
 
-test('the key is named after the host, within Jotsu\'s 21 characters', async () => {
+test('the key is named after the host, within Jotsu\'s 53 characters', async () => {
     const { clientName } = await import('../lib/browser-login.mjs');
-    assert.deepEqual([clientName('matts-mbp.local'), clientName('a-very-long-hostname-here'), clientName('...')],
-        ['Claude on matts-mbp', 'Claude on a-very-long', 'Claude Code']);
+    const long = 'build-agent-with-a-hostname-far-longer-than-anyone-would-pick';
+    assert.deepEqual([clientName('matts-mbp.local'), clientName(long), clientName('...')],
+        ['Claude Code on matts-mbp', `Claude Code on ${long.slice(0, 38)}`, 'Claude Code']);
+    assert.equal(clientName(long).length, 53);
 });
