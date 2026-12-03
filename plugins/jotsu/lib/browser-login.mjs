@@ -1,0 +1,100 @@
+import { spawn } from 'node:child_process';
+import { createHash, randomBytes } from 'node:crypto';
+import { createServer } from 'node:http';
+import { hostname } from 'node:os';
+import { slugFolder } from './jotsu-credentials.mjs';
+
+/** How long to wait for the person to approve in the browser. */
+const APPROVAL_TIMEOUT_MS = 5 * 60_000;
+/** Jotsu names the key "<client_name> <YYYY-MM-DD>" and accepts a client_name of at most 21 characters. */
+const MAX_CLIENT_NAME_LENGTH = 21;
+
+const base64Url = (bytes) => Buffer.from(bytes).toString('base64url');
+
+/** "Claude on <host>", the host cut to fit Jotsu's limit, so the person can tell their machines' keys apart. */
+export function clientName(host = hostname()) {
+    const prefix = 'Claude on ';
+    const short = host.split('.')[0].replace(/[^\w-]/g, '').slice(0, MAX_CLIENT_NAME_LENGTH - prefix.length).replace(/-+$/, '');
+    return short ? `${prefix}${short}` : 'Claude Code';
+}
+
+/** Opens a URL in the person's browser: $BROWSER when set, else the platform's opener. Failure is not an error. */
+function openInBrowser(url) {
+    const [command, args] = process.env.BROWSER ? [process.env.BROWSER, [url]]
+        : process.platform === 'darwin' ? ['open', [url]]
+            : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]]
+                : ['xdg-open', [url]];
+    try {
+        const child = spawn(command, args, { detached: true, stdio: 'ignore' });
+        child.on('error', () => {});
+        child.unref();
+    } catch { /* The printed address still works. */ }
+}
+
+const page = (title, message) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title></head>`
+    + `<body style="font-family: system-ui, sans-serif; max-width: 32rem; margin: 4rem auto; line-height: 1.5"><h1>${title}</h1><p>${message}</p></body></html>`;
+
+/**
+ * Signs in through the browser (Jotsu's loopback authorization with PKCE): listens on 127.0.0.1, opens
+ * <site>/cli/authorize, waits for the person to approve, and exchanges the one-time code at POST /api/cli/token.
+ * Resolves to { apiKey, organization }. The key comes only from that response body and is never printed.
+ */
+export async function browserLogin(jotsuUrl, { org, log = (line) => process.stdout.write(`${line}\n`), timeoutMs = APPROVAL_TIMEOUT_MS } = {}) {
+    const verifier = base64Url(randomBytes(32));
+    const challenge = base64Url(createHash('sha256').update(verifier).digest());
+    const state = base64Url(randomBytes(16));
+    let settle;
+    const result = new Promise((resolve, reject) => { settle = { resolve, reject }; });
+
+    const server = createServer((request, response) => {
+        const url = new URL(request.url, 'http://127.0.0.1');
+        const answer = (status, title, message) => {
+            response.writeHead(status, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+            response.end(page(title, message));
+        };
+        // Anything else (a favicon, a stray request, another state) is ignored, so it can't end the sign-in.
+        if (request.method !== 'GET' || url.pathname !== '/callback' || url.searchParams.get('state') !== state) {
+            return answer(404, 'Not found', 'This address only receives Jotsu\'s sign-in.');
+        }
+        const error = url.searchParams.get('error');
+        if (error) {
+            answer(200, 'Sign-in cancelled', 'Nothing was saved. You can close this tab.');
+            return settle.reject(new Error(error === 'access_denied' ? 'The sign-in was cancelled in the browser; nothing was saved.' : `Jotsu refused the sign-in (${error}); nothing was saved.`));
+        }
+        exchange(jotsuUrl, url.searchParams.get('code') ?? '', verifier, redirectUri).then((signedIn) => {
+            answer(200, 'Signed in to Jotsu', `Claude Code can now use ${escapeHtml(signedIn.organization.name || signedIn.organization.slug)}. You can close this tab and return to Claude Code.`);
+            settle.resolve(signedIn);
+        }, (exchangeError) => {
+            answer(400, 'Sign-in failed', `${escapeHtml(exchangeError.message)} Close this tab and try again from Claude Code.`);
+            settle.reject(exchangeError);
+        });
+    });
+    await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
+    const redirectUri = `http://127.0.0.1:${server.address().port}/callback`;
+    const timer = setTimeout(() => settle.reject(new Error(`No approval arrived within ${Math.round(timeoutMs / 60_000)} minutes; nothing was saved. Run jotsu-login again, or use jotsu-login --paste to paste a key.`)), timeoutMs);
+
+    const authorize = new URL('/cli/authorize', jotsuUrl);
+    const params = { redirect_uri: redirectUri, state, code_challenge: challenge, code_challenge_method: 'S256', client_name: clientName(), ...(org ? { org } : {}) };
+    for (const [name, value] of Object.entries(params)) authorize.searchParams.set(name, value);
+    log(`Approve the sign-in in your browser. If it doesn't open, visit:\n  ${authorize.href}`);
+    openInBrowser(authorize.href);
+
+    try { return await result; }
+    finally { clearTimeout(timer); server.closeAllConnections?.(); server.close(); }
+}
+
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
+
+async function exchange(jotsuUrl, code, verifier, redirectUri) {
+    const response = await fetch(`${jotsuUrl}/api/cli/token`, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ code, code_verifier: verifier, redirect_uri: redirectUri }),
+    });
+    const body = await response.json().catch(() => null);
+    if (!response.ok || typeof body?.key !== 'string' || !body.key) {
+        throw new Error(`${jotsuUrl} did not complete the sign-in (${response.status}${typeof body?.error === 'string' ? `: ${body.error}` : ''}); nothing was saved.`);
+    }
+    const organization = body.organization ?? {};
+    if (!slugFolder(organization.slug)) throw new Error(`${jotsuUrl} did not give the organization a slug to save its key under; nothing was saved.`);
+    return { apiKey: body.key, organization };
+}

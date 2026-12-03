@@ -57,7 +57,7 @@ test('selects JOTSU_API_KEY, then the organization asked for, then the folder\'s
     assert.deepEqual(select({ cwd: '/home/me/acme/field-notes/src' }), { apiKey: 'acme-key', org: 'acme' });
     assert.deepEqual(select({ cwd: '/home/beta/projects/acme/app' }), { apiKey: 'acme-key', org: 'acme' }, 'the nearest folder wins');
     assert.throws(() => select({ cwd: '/home/me' }), /keys are saved for several organizations at https:\/\/jotsu\.com \(acme, beta\)\. Work inside an organization's folder, pass --org <slug>, or set JOTSU_ORG\./);
-    assert.throws(() => select({ org: 'gamma' }), /No Jotsu API key is saved for the organization gamma at https:\/\/jotsu\.com \(saved: acme, beta\)\. The person runs this in their own terminal and pastes an API key of that organization:\n  .*jotsu-login/);
+    assert.throws(() => select({ org: 'gamma' }), /No Jotsu API key is saved for the organization gamma at https:\/\/jotsu\.com \(saved: acme, beta\)\. Sign in to that organization through the browser with:\n  .*jotsu-login/);
 });
 
 test('a key saved before keys were per organization is still used, then moved under its organization\'s slug', async (t) => {

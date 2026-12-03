@@ -1,14 +1,17 @@
 #!/usr/bin/env node
-// Saves the person's Jotsu API key for a Jotsu site, under its organization's slug, without showing it. The person
-// runs this in their own terminal; each organization's key is kept, so running it again for another one adds a key.
-// The site is --url, else JOTSU_URL, else https://jotsu.com.
-// Usage: jotsu-login [--url <jotsu-url>]                        ask for the key (hidden) and save it
+// Saves a Jotsu API key for a Jotsu site, under its organization's slug, without showing it. Each organization's key
+// is kept, so signing in to another one adds a key. The site is --url, else JOTSU_URL, else https://jotsu.com.
+// Usage: jotsu-login [--org <slug>] [--url <jotsu-url>]          approve in the browser; Jotsu sends the key back to
+//                                                               this command (Claude Code may run it: the key is never printed)
+//        jotsu-login --paste [--url <jotsu-url>]                 paste a key, hidden, in the person's own terminal
 //        jotsu-login --check [--org <slug>] [--url <jotsu-url>]  report whether a valid key is saved (for Claude Code);
-//                                                                the organization is --org, else JOTSU_ORG, else the
-//                                                                one whose folder this runs in, else the only one saved
-import('../lib/jotsu-credentials.mjs').then(async (credentials) => {
+//                                                               the organization is --org, else JOTSU_ORG, else the
+//                                                               one whose folder this runs in, else the only one saved
+Promise.all([import('../lib/jotsu-credentials.mjs'), import('../lib/browser-login.mjs')]).then(async ([credentials, { browserLogin }]) => {
     const { parseArgs } = await import('node:util');
-    const { values } = parseArgs({ args: process.argv.slice(2), options: { url: { type: 'string' }, check: { type: 'boolean' }, org: { type: 'string' } } });
+    const { values } = parseArgs({ args: process.argv.slice(2), options: {
+        url: { type: 'string' }, check: { type: 'boolean' }, org: { type: 'string' }, paste: { type: 'boolean' },
+    } });
     const jotsuUrl = credentials.normalizeJotsuUrl(values.url || process.env.JOTSU_URL);
     if (values.check) {
         const result = await credentials.checkLogin(jotsuUrl, { org: values.org });
@@ -16,18 +19,25 @@ import('../lib/jotsu-credentials.mjs').then(async (credentials) => {
         process.exitCode = result.ok ? 0 : 1;
         return;
     }
-    if (!process.stdin.isTTY) throw new Error('Run jotsu-login in your own terminal so the key is typed, not passed in.');
-    process.stdout.write(`Paste your Jotsu API key for ${jotsuUrl} (create one at ${jotsuUrl}/settings/api-keys).\nAPI key: `);
-    const apiKey = await credentials.readHiddenLine(process.stdin);
-    process.stdout.write('\n');
-    if (!apiKey) throw new Error('No API key was entered.');
-    const { valid, organization } = await credentials.verifyApiKey(jotsuUrl, apiKey);
-    if (!valid) throw new Error(`${jotsuUrl} did not accept that API key.`);
+    let apiKey;
+    let organization;
+    if (values.paste) {
+        if (!process.stdin.isTTY) throw new Error('Run jotsu-login --paste in your own terminal so the key is typed, not passed in.');
+        process.stdout.write(`Paste your Jotsu API key for ${jotsuUrl} (create one at ${jotsuUrl}/settings/api-keys).\nAPI key: `);
+        apiKey = await credentials.readHiddenLine(process.stdin);
+        process.stdout.write('\n');
+        if (!apiKey) throw new Error('No API key was entered.');
+        const verified = await credentials.verifyApiKey(jotsuUrl, apiKey);
+        if (!verified.valid) throw new Error(`${jotsuUrl} did not accept that API key.`);
+        organization = verified.organization;
+    } else {
+        ({ apiKey, organization } = await browserLogin(jotsuUrl, { org: values.org }));
+    }
     const slug = credentials.slugFolder(organization?.slug);
     if (!slug) throw new Error(`${jotsuUrl} did not give that API key's organization a slug, so it can't be saved for it.`);
     const moved = await credentials.moveLegacyKey(jotsuUrl);
     credentials.saveApiKey(jotsuUrl, slug, apiKey);
     if (moved && moved !== slug) process.stdout.write(`Kept the key saved earlier, now for the organization ${moved}.\n`);
-    const name = typeof organization.name === 'string' && organization.name !== slug ? `${organization.name} (${slug})` : slug;
-    process.stdout.write(`Saved the key for ${name} at ${jotsuUrl} in ${credentials.credentialsPath()}. Tell Claude Code it's done.\n`);
+    const name = typeof organization.name === 'string' && organization.name && organization.name !== slug ? `${organization.name} (${slug})` : slug;
+    process.stdout.write(`Saved the key for ${name} at ${jotsuUrl} in ${credentials.credentialsPath()}.\n`);
 }).catch((error) => { process.stderr.write(`jotsu-login: ${error.message}\n`); process.exitCode = 2; });

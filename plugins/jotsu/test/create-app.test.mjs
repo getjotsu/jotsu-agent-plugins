@@ -77,7 +77,7 @@ test('without a key it asks for jotsu-login and calls nothing', async (t) => {
     const f = await fixture(t);
     const result = await f.run(['--title', 'Field Notes', '--template', 'internal-app']);
     assert.equal(result.code, 1);
-    assert.match(result.output, /The person runs this in their own terminal:\n  '\/\S+node' '\/\S+\/bin\/jotsu-login' --url http:\/\/127\.0\.0\.1:\d+/);
+    assert.match(result.output, /Sign in through the browser with:\n  '\/\S+node' '\/\S+\/bin\/jotsu-login' --url http:\/\/127\.0\.0\.1:\d+/);
     assert.deepEqual(f.requests, []);
 });
 
@@ -108,7 +108,7 @@ test('jotsu-login --check reports a saved valid key without printing it', async 
         .then(({ stdout }) => ({ code: 0, output: stdout }), (error) => ({ code: error.code, output: error.stderr }));
     const missing = await check();
     assert.equal(missing.code, 1);
-    assert.match(missing.output, /No Jotsu API key is saved for http:\/\/127\.0\.0\.1:\d+\. The person runs this in their own terminal:\n  '\/\S+node' '\/\S+\/bin\/jotsu-login' --url/);
+    assert.match(missing.output, /No Jotsu API key is saved for http:\/\/127\.0\.0\.1:\d+\. Sign in through the browser with:\n  '\/\S+node' '\/\S+\/bin\/jotsu-login' --url/);
     await f.saveKey();
     const saved = await check();
     assert.deepEqual([saved.code, saved.output.includes(KEY)], [0, false]);
@@ -194,7 +194,7 @@ test('a key Jotsu rejects, or an organization without a slug, stops before Jotsu
     const f = await fixture(t);
     const rejected = await f.run(['--title', 'Field Notes', '--template', 'internal-app'], { JOTSU_API_KEY: 'wrong' });
     assert.equal(rejected.code, 1);
-    assert.match(rejected.output, /did not accept the saved API key; nothing was created\. The person runs this in their own terminal:\n  .*jotsu-login/);
+    assert.match(rejected.output, /did not accept the saved API key; nothing was created\. Sign in through the browser with:\n  .*jotsu-login/);
     assert.ok(!rejected.output.includes('wrong'), 'the key is never printed');
 
     await f.saveKey();

@@ -66,7 +66,7 @@ const quote = (value) => (/^[\w./-]+$/.test(value) ? value : `'${value.replaceAl
 async function organizationFolder(jotsuUrl, apiKey) {
     const { valid, organization } = await verifyApiKey(jotsuUrl, apiKey);
     if (!valid) {
-        throw new Error(`${jotsuUrl} did not accept the saved API key; nothing was created. The person runs this in their own terminal:\n  ${loginCommand(jotsuUrl)}`);
+        throw new Error(`${jotsuUrl} did not accept the saved API key; nothing was created. Sign in through the browser with:\n  ${loginCommand(jotsuUrl)}`);
     }
     const name = slugFolder(organization?.slug);
     if (!name) throw new Error(`${jotsuUrl} did not give the API key's organization a slug to name its folder. Pass --dir <folder> to choose the folder; nothing was created.`);

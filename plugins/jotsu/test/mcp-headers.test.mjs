@@ -40,7 +40,7 @@ test('without a saved key the helper fails with the jotsu-login command and prin
     const missing = await run(config, { CLAUDE_CODE_MCP_SERVER_URL: 'http://localhost:5959/mcp' });
     assert.equal(missing.code, 1);
     assert.equal(missing.stdout, '');
-    assert.match(missing.stderr, /No Jotsu API key is saved for http:\/\/localhost:5959\. The person runs this in their own terminal:\n  '\/\S+node' '\/\S+\/bin\/jotsu-login' --url http:\/\/localhost:5959/);
+    assert.match(missing.stderr, /No Jotsu API key is saved for http:\/\/localhost:5959\. Sign in through the browser with:\n  '\/\S+node' '\/\S+\/bin\/jotsu-login' --url http:\/\/localhost:5959/);
 });
 
 test('with keys for several organizations the helper sends the one for the folder it runs in, or JOTSU_ORG\'s', async (t) => {

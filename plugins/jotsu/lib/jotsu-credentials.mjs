@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 export const DEFAULT_JOTSU_URL = 'https://jotsu.com';
 
-/** The absolute path of a plugin CLI, for a person to run in their own terminal (plugin bin/ is on Claude's PATH only). */
+/** The absolute path of a plugin CLI, runnable from anywhere (plugin bin/ is on Claude Code's PATH only, not the person's terminal). */
 export function pluginBin(name) {
     return join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', name);
 }
@@ -66,7 +66,7 @@ export function selectApiKey(jotsuUrl, { org, cwd = process.cwd(), environment =
     if (fromEnvironment) return { apiKey: fromEnvironment, org: '' };
     const { organizations, legacy } = siteKeys(jotsuUrl);
     const saved = Object.keys(organizations).sort();
-    const login = `The person runs this in their own terminal and pastes an API key of that organization:\n  ${loginCommand(jotsuUrl)}`;
+    const login = `Sign in to that organization through the browser with:\n  ${loginCommand(jotsuUrl)}`;
     const asked = org?.trim() || environment.JOTSU_ORG?.trim();
     if (asked) {
         if (organizations[asked]?.apiKey) return { apiKey: organizations[asked].apiKey, org: asked };
@@ -79,7 +79,7 @@ export function selectApiKey(jotsuUrl, { org, cwd = process.cwd(), environment =
         throw new Error(`Jotsu API keys are saved for several organizations at ${jotsuUrl} (${saved.join(', ')}). Work inside an organization's folder, pass --org <slug>, or set JOTSU_ORG.`);
     }
     if (legacy) return { apiKey: legacy, org: '' };
-    throw new Error(`No Jotsu API key is saved for ${jotsuUrl}. The person runs this in their own terminal:\n  ${loginCommand(jotsuUrl)}`);
+    throw new Error(`No Jotsu API key is saved for ${jotsuUrl}. Sign in through the browser with:\n  ${loginCommand(jotsuUrl)}`);
 }
 
 /** Saves a key under its organization's slug, replacing that organization's earlier key and any key saved before keys were kept per organization. */
@@ -144,6 +144,6 @@ export async function checkLogin(jotsuUrl, options = {}) {
     catch (error) { return { ok: false, message: error.message }; }
     const { valid, organization } = await verifyApiKey(jotsuUrl, selected.apiKey);
     const org = selected.org || slugFolder(organization?.slug);
-    if (!valid) return { ok: false, message: `${jotsuUrl} no longer accepts the saved API key${org ? ` for ${org}` : ''}. The person runs this in their own terminal:\n  ${loginCommand(jotsuUrl)}` };
+    if (!valid) return { ok: false, message: `${jotsuUrl} no longer accepts the saved API key${org ? ` for ${org}` : ''}. Sign in through the browser with:\n  ${loginCommand(jotsuUrl)}` };
     return { ok: true, message: `A valid Jotsu API key${org ? ` for the organization ${org}` : ''} is saved for ${jotsuUrl}.` };
 }

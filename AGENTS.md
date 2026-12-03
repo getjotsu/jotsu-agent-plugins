@@ -19,11 +19,12 @@ plugins/jotsu/
   assets/icon.svg                   Jotsu's logo, the manifest's icon (read only by Anthropic's plugin directory)
   bin/                              CLIs on Claude Code's PATH (not the person's terminal) while the plugin is enabled:
     jotsu-plan-validate               check an app's loop state
-    jotsu-login                       save the person's Jotsu API key, per organization (run by the person, hidden input)
+    jotsu-login                       save a Jotsu API key per organization: approved in the browser, or --paste (hidden)
     jotsu-create-app                  create an app in Jotsu and set up its local repository
     jotsu-review-session              mint a local test-user session for the builder and reviewer
   lib/                              the logic behind each CLI (plan-validate, json-schema, create-app
-                                    (runs `jotsu clone`), jotsu-credentials, review-session, mcp-headers)
+                                    (runs `jotsu clone`), jotsu-credentials, browser-login, review-session,
+                                    mcp-headers)
   scripts/jotsu-mcp-headers         Claude Code's headersHelper for .mcp.json; off the agent's PATH
   schemas/roadmap.schema.json       Schema for artifacts/plan/roadmap.json
   schemas/goal.schema.json          Schema for artifacts/plan/goals/<nn>-<slug>.json
@@ -39,8 +40,10 @@ Hooks go in the standard Claude Code plugin location, `plugins/jotsu/hooks/`. No
 ## Hard rules
 
 - **Never handle the person's API key in the conversation.** Only `jotsu-login`
-  reads it (from the person's own terminal); other CLIs read the saved file or
-  `JOTSU_API_KEY` and never print it. The one exception is
+  receives it: from Jotsu's `/api/cli/token` after the person approves in their
+  browser (`lib/browser-login.mjs`; Claude Code may run this, since the key is
+  never printed), or with `--paste` from the person's own terminal. Other CLIs
+  read the saved file or `JOTSU_API_KEY` and never print it. The one exception is
   `scripts/jotsu-mcp-headers`, which writes the key to Claude Code as the MCP
   headersHelper; keep it out of `bin/` so the agent can't run it. Choose a saved
   key only through `selectApiKey`, which never falls back to another
