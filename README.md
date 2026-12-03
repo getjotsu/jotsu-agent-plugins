@@ -25,6 +25,14 @@ The plugin connects Claude Code to Jotsu's MCP interface at `https://jotsu.com/m
 create and delete apps, manage their environment variables and check their deployment. Start
 Claude Code with `JOTSU_URL=http://localhost:5959` to use a local Jotsu site.
 
+`jotsu-login` keeps one key per organization, under the organization's slug in
+`~/.config/jotsu/credentials.json`; logging in with another organization's key adds it. A key saved
+by an earlier version is moved under its organization at the next login. The plugin uses
+`JOTSU_API_KEY` when set, else `--org <slug>`'s or `JOTSU_ORG`'s key, else that of the organization
+whose folder it runs in (new apps go in `<organization slug>/<app>`), else the only one saved. With
+several saved and none of those set, it stops and asks which. The MCP connection picks its key when
+Claude Code starts, so start Claude Code from the organization's folder or with `JOTSU_ORG=<slug>`.
+
 ## Layout
 
 - `.claude-plugin/marketplace.json`: the marketplace definition.

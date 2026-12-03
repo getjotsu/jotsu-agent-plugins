@@ -42,11 +42,16 @@ version only counts once it is the default.
 
 ## 3. Make sure Jotsu accepts the person's key
 
-Run `jotsu-login --check [--url <site>]`. If it says no valid key is saved, show the person the
-command it prints (the full path to `jotsu-login`, since their own terminal doesn't have the
-plugin on its path). Ask them to run it in their own terminal, where they paste the key without it
-being shown, and to tell you when it's done. Then check again. An API key can be created at
-`<site>/settings/api-keys`.
+Keys are saved per organization: each `jotsu-login` saves the pasted key under its organization's
+slug, keeping other organizations' keys. A command uses `--org <slug>`'s key, else `JOTSU_ORG`'s,
+else that of the organization whose folder it runs in, else the only one saved. If the person has
+keys for several organizations and the request doesn't say which, ask which the app belongs to.
+
+Run `jotsu-login --check [--org <slug>] [--url <site>]`. If it says no valid key is saved (for that
+organization), show the person the command it prints (the full path to `jotsu-login`, since their
+own terminal doesn't have the plugin on its path). Ask them to run it in their own terminal, where
+they paste a key of that organization without it being shown, and to tell you when it's done. Then
+check again. An API key can be created at `<site>/settings/api-keys`.
 
 ## 4. Make sure port 5173 is free
 
@@ -61,11 +66,11 @@ From the folder that should hold the person's Jotsu apps, such as `~/Projects` (
 repository):
 
 ```bash
-jotsu-create-app --title "<name>" --template <template> [--url <site>] [--dir <folder>]
+jotsu-create-app --title "<name>" --template <template> [--org <slug>] [--url <site>] [--dir <folder>]
 ```
 
 If the app already exists in Jotsu (for example made with the `jotsu` MCP tool `create_app`), set
-it up with `jotsu-create-app --app <id> [--url <site>]` instead; don't create it again.
+it up with `jotsu-create-app --app <id> [--org <slug>] [--url <site>]` instead; don't create it again.
 
 It first checks that `@jotsu/cli` can run. Then it creates the app in Jotsu, with its
 development database, key-value store, storage and sign-in client. Then `jotsu clone` (from `@jotsu/cli`):

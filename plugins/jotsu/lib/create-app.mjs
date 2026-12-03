@@ -2,21 +2,21 @@ import { execFile, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { parseArgs, promisify } from 'node:util';
-import { loginCommand, normalizeJotsuUrl, readApiKey } from './jotsu-credentials.mjs';
+import { loginCommand, normalizeJotsuUrl, selectApiKey, slugFolder, verifyApiKey } from './jotsu-credentials.mjs';
 
 /** @jotsu/cli 0.3.0 is the first whose `clone` sets up a local app from its template and names it after its title. */
 const CLI_PACKAGE = '@jotsu/cli@^0.3.0';
 
 export async function main(argv) {
     const { values } = parseArgs({ args: argv, options: {
-        title: { type: 'string' }, template: { type: 'string' }, url: { type: 'string' }, dir: { type: 'string' }, app: { type: 'string' },
+        title: { type: 'string' }, template: { type: 'string' }, url: { type: 'string' }, dir: { type: 'string' }, app: { type: 'string' }, org: { type: 'string' },
     } });
     if (!values.app && (!values.title?.trim() || !values.template?.trim())) {
         throw new Error('--title and --template are required (or --app <id> to set up an app that already exists).');
     }
     const jotsuUrl = normalizeJotsuUrl(values.url || process.env.JOTSU_URL);
-    const apiKey = readApiKey(jotsuUrl);
-    if (!apiKey) throw new Error(`No Jotsu API key for ${jotsuUrl}. The person runs this in their own terminal:\n  ${loginCommand(jotsuUrl)}`);
+    // The organization's key: --org, else JOTSU_ORG, else the one whose folder this runs in, else the only one saved.
+    const { apiKey } = selectApiKey(jotsuUrl, { org: values.org });
 
     const cli = process.env.JOTSU_CLI;
     // Without --dir the app goes under a folder named after the key's organization: <organization>/<app>.
@@ -54,16 +54,11 @@ const quote = (value) => (/^[\w./-]+$/.test(value) ? value : `'${value.replaceAl
  * already runs inside that folder, so running from ~/Projects/acme doesn't make ~/Projects/acme/acme.
  */
 async function organizationFolder(jotsuUrl, apiKey) {
-    const response = await fetch(`${jotsuUrl}/api/keys/verify`, {
-        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: apiKey }),
-    });
-    const body = await response.json().catch(() => null);
-    if (!response.ok || !body?.valid) {
+    const { valid, organization } = await verifyApiKey(jotsuUrl, apiKey);
+    if (!valid) {
         throw new Error(`${jotsuUrl} did not accept the saved API key; nothing was created. The person runs this in their own terminal:\n  ${loginCommand(jotsuUrl)}`);
     }
-    const slug = body.organization?.slug;
-    // A slug is already a folder name; anything else (missing, or with a path separator) isn't one to use.
-    const name = typeof slug === 'string' && /^[\w.-]+$/.test(slug) && !/^\.+$/.test(slug) ? slug : '';
+    const name = slugFolder(organization?.slug);
     if (!name) throw new Error(`${jotsuUrl} did not give the API key's organization a slug to name its folder. Pass --dir <folder> to choose the folder; nothing was created.`);
     return basename(process.cwd()) === name ? '' : name;
 }

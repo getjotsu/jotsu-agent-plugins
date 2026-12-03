@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Creates a Jotsu app for local development and sets up its local repository. Never prints the API key.
 // Without --dir the app goes in <organization>/<app>, the organization being the API key's.
-// Usage: jotsu-create-app --title "<name>" --template <id> [--url <jotsu-url>] [--dir <directory>]
-//        jotsu-create-app --app <id> [--url <jotsu-url>] [--dir <directory>]   (set up an existing app again)
+// The key is --org's, else JOTSU_ORG's, else that of the organization whose folder this runs in, else the only one saved.
+// Usage: jotsu-create-app --title "<name>" --template <id> [--org <slug>] [--url <jotsu-url>] [--dir <directory>]
+//        jotsu-create-app --app <id> [--org <slug>] [--url <jotsu-url>] [--dir <directory>]   (set up an existing app again)
 // JOTSU_CLI=<path to @jotsu/cli's dist/cli.js> uses a locally built @jotsu/cli (`jotsu clone`) instead of npm's.
 import('../lib/create-app.mjs').then(({ main }) => main(process.argv.slice(2)))
     .catch((error) => { process.stderr.write(`jotsu-create-app: ${error.message}\n`); process.exitCode = 1; });

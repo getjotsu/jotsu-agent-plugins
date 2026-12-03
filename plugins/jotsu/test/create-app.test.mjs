@@ -44,13 +44,13 @@ process.exit(process.env.FAKE_SETUP_EXIT ? Number(process.env.FAKE_SETUP_EXIT) :
     const config = join(root, 'config');
     const run = (args, env = {}, cwd = root) => promisify(execFile)(process.execPath, [BIN, '--url', url, ...args], {
         cwd,
-        env: { ...process.env, JOTSU_API_KEY: '', XDG_CONFIG_HOME: config, JOTSU_CLI: cli, ...env },
+        env: { ...process.env, JOTSU_API_KEY: '', JOTSU_ORG: '', XDG_CONFIG_HOME: config, JOTSU_CLI: cli, ...env },
     }).then(({ stdout, stderr }) => ({ code: 0, output: stdout + stderr }), (error) => ({ code: error.code, output: error.stdout + error.stderr }));
-    const saveKey = async () => {
+    const saveKey = async (org = 'acme', key = KEY) => {
         const { saveApiKey } = await import('../lib/jotsu-credentials.mjs');
         const previous = process.env.XDG_CONFIG_HOME;
         process.env.XDG_CONFIG_HOME = config;
-        try { saveApiKey(url, KEY); } finally { process.env.XDG_CONFIG_HOME = previous; }
+        try { saveApiKey(url, org, key); } finally { process.env.XDG_CONFIG_HOME = previous; }
     };
     const setup = () => JSON.parse(readFileSync(join(root, 'setup.json'), 'utf8'));
     const created = () => requests.filter((request) => request.path === '/api/apps/local');
@@ -99,7 +99,7 @@ test('relays a Jotsu rejection, and a failed setup names the app to set up again
 test('jotsu-login --check reports a saved valid key without printing it', async (t) => {
     const f = await fixture(t);
     const LOGIN = join(dirname(BIN), 'jotsu-login');
-    const check = () => promisify(execFile)(process.execPath, [LOGIN, '--check', '--url', f.url], { env: { ...process.env, JOTSU_API_KEY: '', XDG_CONFIG_HOME: f.config } })
+    const check = () => promisify(execFile)(process.execPath, [LOGIN, '--check', '--url', f.url], { env: { ...process.env, JOTSU_API_KEY: '', JOTSU_ORG: '', XDG_CONFIG_HOME: f.config } })
         .then(({ stdout }) => ({ code: 0, output: stdout }), (error) => ({ code: error.code, output: error.stderr }));
     const missing = await check();
     assert.equal(missing.code, 1);
@@ -107,7 +107,7 @@ test('jotsu-login --check reports a saved valid key without printing it', async 
     await f.saveKey();
     const saved = await check();
     assert.deepEqual([saved.code, saved.output.includes(KEY)], [0, false]);
-    assert.match(saved.output, /A valid Jotsu API key is saved/);
+    assert.match(saved.output, /A valid Jotsu API key for the organization acme is saved/);
 });
 
 test('without @jotsu/cli available it stops before creating anything in Jotsu', async (t) => {
@@ -164,6 +164,25 @@ test('run inside the organization\'s folder, it doesn\'t nest another one', asyn
     assert.equal(result.code, 0, result.output);
     assert.equal(f.setup().cwd, realpathSync(join(f.root, 'acme')));
     assert.ok(!existsSync(join(f.root, 'acme', 'acme')));
+});
+
+test('with keys for several organizations it uses --org\'s, or the one whose folder it runs in, and asks otherwise', async (t) => {
+    const f = await fixture(t);
+    await f.saveKey('acme', KEY);
+    await f.saveKey('beta', 'beta-key');
+    const unclear = await f.run(['--title', 'Field Notes', '--template', 'internal-app']);
+    assert.equal(unclear.code, 1);
+    assert.match(unclear.output, /keys are saved for several organizations at .* \(acme, beta\)\. Work inside an organization's folder, pass --org <slug>, or set JOTSU_ORG\./);
+    assert.deepEqual(f.requests, []);
+
+    const chosen = await f.run(['--title', 'Field Notes', '--template', 'internal-app', '--org', 'acme']);
+    assert.equal(chosen.code, 0, chosen.output);
+    assert.equal(f.created()[0].key, KEY);
+    assert.equal(f.setup().cwd, realpathSync(join(f.root, 'acme')));
+
+    const inside = await f.run(['--title', 'Other', '--template', 'internal-app'], {}, join(f.root, 'acme'));
+    assert.equal(inside.code, 0, inside.output);
+    assert.deepEqual([f.created()[1].key, f.setup().cwd], [KEY, realpathSync(join(f.root, 'acme'))]);
 });
 
 test('a key Jotsu rejects, or an organization without a slug, stops before Jotsu creates anything', async (t) => {

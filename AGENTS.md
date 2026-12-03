@@ -18,7 +18,7 @@ plugins/jotsu/
   .claude-plugin/plugin.json        Plugin manifest (name, version, description)
   bin/                              CLIs on Claude Code's PATH (not the person's terminal) while the plugin is enabled:
     jotsu-plan-validate               check an app's loop state
-    jotsu-login                       save the person's Jotsu API key (run by the person, hidden input)
+    jotsu-login                       save the person's Jotsu API key, per organization (run by the person, hidden input)
     jotsu-create-app                  create an app in Jotsu and set up its local repository
     jotsu-review-session              mint a local test-user session for the builder and reviewer
   lib/                              the logic behind each CLI (plan-validate, json-schema, create-app
@@ -41,7 +41,9 @@ Hooks go in the standard Claude Code plugin location, `plugins/jotsu/hooks/`. No
   reads it (from the person's own terminal); other CLIs read the saved file or
   `JOTSU_API_KEY` and never print it. The one exception is
   `scripts/jotsu-mcp-headers`, which writes the key to Claude Code as the MCP
-  headersHelper; keep it out of `bin/` so the agent can't run it.
+  headersHelper; keep it out of `bin/` so the agent can't run it. Choose a saved
+  key only through `selectApiKey`, which never falls back to another
+  organization's key.
 - **No runtime dependencies.** The plugin runs on users' machines with only
   Node. Use only `node:` built-ins; don't add packages to `package.json` or
   vendor libraries. That's why `json-schema.mjs` exists.

@@ -6,12 +6,15 @@ description: Look after a person's Jotsu apps from Claude Code. Use to list thei
 # Manage Jotsu apps
 
 The plugin's `jotsu` MCP server is Jotsu's control-plane interface. It signs in with the person's
-saved organization API key, for the site `JOTSU_URL` names (`https://jotsu.com` unless set). Never
+saved organization API key, for the site `JOTSU_URL` names (`https://jotsu.com` unless set). With
+keys for several organizations it uses `JOTSU_ORG`'s, else that of the organization whose folder
+Claude Code was started in, else none: then the person restarts Claude Code with `JOTSU_ORG=<slug>`
+or from that organization's folder. Never
 ask for the key in the conversation, and never print it or a secret value. Never run the plugin's
 headers helper yourself.
 
 If the `jotsu` tools are missing, fail to connect, or a tool says the key is missing or refused, run
-`jotsu-login --check [--url <site>]` and follow the `jotsu:create-app` skill's sign-in step. Once
+`jotsu-login --check [--org <slug>] [--url <site>]` and follow the `jotsu:create-app` skill's sign-in step. Once
 the key is saved, ask the person to run `/mcp`, pick `plugin:jotsu:jotsu` and choose Reconnect; the tools
 appear after that. Jotsu signs in with the saved key, not OAuth: don't use a `jotsu` authenticate
 tool. Local Jotsu is reached by starting Claude Code with `JOTSU_URL=http://localhost:5959`.
