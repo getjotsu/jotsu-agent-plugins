@@ -36,6 +36,8 @@ export async function main(argv) {
     // The folder to name when setting up again, relative to where this ran.
     const rerunFolder = folder && join(orgFolder, folder);
     const cwd = resolve(orgFolder);
+    // Without a folder argument `jotsu clone` names the folder after the app's title: note what is there to find it after.
+    const before = folder ? null : new Set(readdirSync(cwd));
     const code = await new Promise((resolve, reject) => {
         const child = spawn(command, setupArgs, { cwd, stdio: ['ignore', 'inherit', 'inherit'], env: { ...process.env, JOTSU_API_KEY: apiKey } });
         child.on('error', reject);
@@ -45,6 +47,14 @@ export async function main(argv) {
         throw new Error(`Local setup failed (exit ${code}). The Jotsu app ${appId} exists; fix the problem, remove the folder setup created${rerunFolder ? ` (${resolve(rerunFolder)})` : ` in ${cwd}`}, then rerun with --app ${appId}${rerunFolder ? ` --dir ${quote(rerunFolder)}` : ''}.`);
     }
     process.stdout.write(`App ID: ${appId}\n`);
+    const appPath = folder ? resolve(cwd, folder) : createdFolder(cwd, before);
+    if (appPath) process.stdout.write(`Folder: ${appPath}\n`);
+}
+
+/** The one folder that appeared in `parent` since `before` was listed, or '' if not exactly one did. */
+function createdFolder(parent, before) {
+    const added = readdirSync(parent, { withFileTypes: true }).filter((entry) => entry.isDirectory() && !before.has(entry.name));
+    return added.length === 1 ? join(parent, added[0].name) : '';
 }
 
 const quote = (value) => (/^[\w./-]+$/.test(value) ? value : `'${value.replaceAll("'", "'\\''")}'`);

@@ -83,6 +83,8 @@ jotsu-create-app --title "<name>" --template <template> [--org <slug>] [--url <s
 If the app already exists in Jotsu (for example made with the `jotsu` MCP tool `create_app`), set
 it up with `jotsu-create-app --app <id> [--org <slug>] [--url <site>]` instead; don't create it again.
 
+On success it prints `App ID: <id>` and `Folder: <full path>`, the app's local repository.
+
 It first checks that `@jotsu/cli` can run. Then it creates the app in Jotsu, with its
 development database, key-value store, storage and sign-in client. Then `jotsu clone` (from `@jotsu/cli`):
 
@@ -123,5 +125,18 @@ read `.jotsu/dev.log` if that fails. Then tell the person:
 - the app's name and Jotsu app ID;
 - the folder (`<organization>/<app>` unless `--dir` was given) and its first commit;
 - that it is running at **http://localhost:5173** and they can sign in with their Jotsu account.
+
+## 7. Move this session into the app
+
+Work on the app happens in its own folder, so make this session the app's:
+
+- **If you can move this session to another folder** (in the Claude desktop app), move it to the
+  `Folder:` path `jotsu-create-app` printed. The move takes effect when your turn ends, so keep
+  using full paths until then.
+- **If you can rename this session**, name it after the app's title: the one given to
+  `--title`, or for `--app` the app's name in Jotsu (from the request or the `jotsu` MCP tools).
+  Use the folder's name if neither says.
+- **Otherwise**, tell the person to open the folder in Claude Code (`cd <folder> && claude` in a
+  terminal) to keep working on the app there.
 
 Once the app is running, offer to plan what it should do (the `jotsu:product-loop` skill).

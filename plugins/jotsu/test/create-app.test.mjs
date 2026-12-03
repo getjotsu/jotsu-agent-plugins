@@ -37,7 +37,10 @@ async function fixture(t) {
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     t.after(() => server.close());
     const cli = join(root, 'fake-jotsu-cli.mjs');
-    writeFileSync(cli, `import { writeFileSync } from 'node:fs';
+    // Like `jotsu clone`, it creates the folder it is given, or one named after the title ("field-notes") without one.
+    writeFileSync(cli, `import { mkdirSync, writeFileSync } from 'node:fs';
+const folder = process.argv.slice(2).find((arg, index, args) => index > 0 && !arg.startsWith('--') && !args[index - 1].startsWith('--'));
+if (!process.env.FAKE_SETUP_EXIT) mkdirSync(folder ?? 'field-notes', { recursive: true });
 writeFileSync(${JSON.stringify(join(root, 'setup.json'))}, JSON.stringify({ args: process.argv.slice(2), cwd: process.cwd(), key: process.env.JOTSU_API_KEY }));
 process.exit(process.env.FAKE_SETUP_EXIT ? Number(process.env.FAKE_SETUP_EXIT) : 0);\n`);
     const url = `http://127.0.0.1:${server.address().port}`;
@@ -66,6 +69,7 @@ test('creates the app with the saved key, then runs `jotsu clone` for it without
     assert.deepEqual(f.requests, [{ method: 'POST', path: '/api/apps/local', key: KEY, body: { templateId: 'internal-app', title: 'Field Notes' } }]);
     assert.deepEqual(f.setup(), { args: ['clone', '--url', f.url, '--app', 'app-1', '--no-dev', 'field-notes'], cwd: realpathSync(f.root), key: KEY });
     assert.match(result.output, /App ID: app-1/);
+    assert.match(result.output, new RegExp(`Folder: ${join(realpathSync(f.root), 'field-notes').replaceAll('/', '\\/')}\\n`));
     assert.ok(!result.output.includes(KEY), 'the API key is never printed');
 });
 
@@ -94,6 +98,7 @@ test('relays a Jotsu rejection, and a failed setup names the app to set up again
     assert.equal(f.created().length, 2, 'setting up an existing app creates nothing in Jotsu');
     assert.deepEqual(f.setup().args, ['clone', '--url', f.url, '--app', 'app-1', '--no-dev']);
     assert.equal(f.setup().cwd, realpathSync(join(f.root, 'acme')), '`jotsu clone` names the app folder inside the organization\'s');
+    assert.match(again.output, /Folder: \S+\/acme\/field-notes\n/, 'it reports the folder `jotsu clone` named');
 });
 
 test('jotsu-login --check reports a saved valid key without printing it', async (t) => {
