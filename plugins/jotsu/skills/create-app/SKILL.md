@@ -48,10 +48,21 @@ else that of the organization whose folder it runs in, else the only one saved. 
 keys for several organizations and the request doesn't say which, ask which the app belongs to.
 
 Run `jotsu-login --check [--org <slug>] [--url <site>]`. If it says no valid key is saved (for that
-organization), show the person the command it prints (the full path to `jotsu-login`, since their
-own terminal doesn't have the plugin on its path). Ask them to run it in their own terminal, where
-they paste a key of that organization without it being shown, and to tell you when it's done. Then
-check again. An API key can be created at `<site>/settings/api-keys`.
+organization), the person needs to paste a key into `jotsu-login` in a terminal of their own, where
+it isn't shown. An API key can be created at `<site>/settings/api-keys`. Never ask for the key in
+the conversation, pass it to a command, or type into that terminal yourself.
+
+- **If you have a tool that starts a command in the person's own terminal** (in the Claude desktop
+  app, its Terminal panel), start the command `--check` printed there yourself, from their home
+  folder. Then tell them it's waiting for their key in that terminal (link the tab if you can), that
+  it stays hidden as they paste, where to create a key, and which organization it must belong to
+  if that matters.
+- **Otherwise**, show them that command (the full path to `jotsu-login`, since their own terminal
+  doesn't have the plugin on its path) and ask them to run it in their own terminal.
+
+Ask them to tell you when it's done. Don't read that terminal's output: a key pasted at the
+wrong prompt would be in it. Check with `jotsu-login --check` again instead; if it still fails,
+say what it reports and offer to start `jotsu-login` again.
 
 ## 4. Make sure port 5173 is free
 

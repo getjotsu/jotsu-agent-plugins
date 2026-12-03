@@ -14,7 +14,8 @@ ask for the key in the conversation, and never print it or a secret value. Never
 headers helper yourself.
 
 If the `jotsu` tools are missing, fail to connect, or a tool says the key is missing or refused, run
-`jotsu-login --check [--org <slug>] [--url <site>]` and follow the `jotsu:create-app` skill's sign-in step. Once
+`jotsu-login --check [--org <slug>] [--url <site>]` and follow the `jotsu:create-app` skill's sign-in step, which starts `jotsu-login` in the
+person's terminal for them when you can. Once
 the key is saved, ask the person to run `/mcp`, pick `plugin:jotsu:jotsu` and choose Reconnect; the tools
 appear after that. Jotsu signs in with the saved key, not OAuth: don't use a `jotsu` authenticate
 tool. Local Jotsu is reached by starting Claude Code with `JOTSU_URL=http://localhost:5959`.
