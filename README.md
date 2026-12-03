@@ -12,11 +12,20 @@ In Claude Code:
 
 ```text
 /plugin marketplace add getjotsu/jotsu-agent-plugins
-/plugin install jotsu@jotsu
+/plugin install jotsu@Jotsu
 ```
 
 In the Claude desktop app's Code tab, use **+ → Add plugins** after adding the
 marketplace.
+
+The marketplace was named `jotsu` before plugin 0.6.1. If you installed `jotsu@jotsu`, remove
+that marketplace and add this one again, then install `jotsu@Jotsu`:
+
+```text
+/plugin marketplace remove jotsu
+/plugin marketplace add getjotsu/jotsu-agent-plugins
+/plugin install jotsu@Jotsu
+```
 
 ## Jotsu tools in Claude Code
 

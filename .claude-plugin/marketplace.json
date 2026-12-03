@@ -1,5 +1,5 @@
 {
-  "name": "jotsu",
+  "name": "Jotsu",
   "owner": {
     "name": "Jotsu"
   },
@@ -7,6 +7,7 @@
   "plugins": [
     {
       "name": "jotsu",
+      "displayName": "Jotsu",
       "source": "./plugins/jotsu",
       "description": "Build, run and deploy Jotsu applications with Claude Code."
     }

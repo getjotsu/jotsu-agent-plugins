@@ -1,8 +1,10 @@
 {
   "name": "jotsu",
-  "version": "0.6.0",
+  "displayName": "Jotsu",
+  "version": "0.6.1",
   "description": "Build, run and deploy Jotsu applications with Claude Code.",
   "author": {
     "name": "Jotsu"
-  }
+  },
+  "icon": "./assets/icon.svg"
 }

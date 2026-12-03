@@ -5,8 +5,8 @@ what the plugin does for its users; this file covers how to change it.
 
 ## What this repo is
 
-A Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) that
-publishes one plugin, `jotsu` (`plugins/jotsu/`). The plugin runs the product,
+A Claude Code plugin marketplace, `Jotsu` (`.claude-plugin/marketplace.json`), that
+publishes one plugin, `jotsu` (`plugins/jotsu/`), installed as `jotsu@Jotsu`. The plugin runs the product,
 goal and build loops for Jotsu apps on the user's machine. The loop state lives
 in each app's own repository, under `artifacts/plan/`, not in this repo.
 
@@ -15,7 +15,8 @@ in each app's own repository, under `artifacts/plan/`, not in this repo.
 ```text
 .claude-plugin/marketplace.json     Marketplace definition; lists the plugins and their source paths
 plugins/jotsu/
-  .claude-plugin/plugin.json        Plugin manifest (name, version, description)
+  .claude-plugin/plugin.json        Plugin manifest (name, displayName, version, description, icon)
+  assets/icon.svg                   Jotsu's logo, the manifest's icon (read only by Anthropic's plugin directory)
   bin/                              CLIs on Claude Code's PATH (not the person's terminal) while the plugin is enabled:
     jotsu-plan-validate               check an app's loop state
     jotsu-login                       save the person's Jotsu API key, per organization (run by the person, hidden input)
@@ -92,8 +93,11 @@ Run `npm run validate` (`claude plugin validate .`) after changing
 
 - `plugins/jotsu/.claude-plugin/plugin.json` holds the plugin's version
   (semver). Bump it in any change users should receive.
-- Keep the plugin `description` the same in `plugin.json` and
-  `marketplace.json`.
+- Keep the plugin `description` and `displayName` ("Jotsu") the same in
+  `plugin.json` and `marketplace.json`. `name` stays lowercase `jotsu`: it is
+  the install ID and the skills' prefix (`jotsu:create-app`). The marketplace's
+  `name` is `Jotsu` (it has no display name); renaming it again breaks
+  existing installs, which then have to add the marketplace again.
 
 ## Before you finish
 
