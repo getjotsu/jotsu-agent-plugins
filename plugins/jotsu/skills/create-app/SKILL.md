@@ -57,7 +57,8 @@ marketing site by default; restart it with another `MARKETING_PORT`.
 
 ## 5. Create the app and its repository
 
-From the folder that should contain the new app (not inside another Git repository):
+From the folder that should hold the person's Jotsu apps, such as `~/Projects` (not inside another Git
+repository):
 
 ```bash
 jotsu-create-app --title "<name>" --template <template> [--url <site>] [--dir <folder>]
@@ -77,10 +78,12 @@ development database, key-value store, storage and sign-in client. Then `jotsu c
 
 `JOTSU_CLI=<path>/dist/cli.js` uses a locally built `@jotsu/cli` instead of npm's.
 
-The folder is `--dir`, or the title's a–z letters and digits in lowercase, joined by dashes (the
-app ID if it has none). If it already has files, or `@jotsu/cli`
-can't be found, the command stops before Jotsu creates anything; choose another `--dir` or fix the
-cause.
+Without `--dir`, the app goes in `<organization>/<app>`: a folder named after the API key's
+organization's slug, holding the app's folder (the title's a–z letters and digits in lowercase,
+joined by dashes, or the app ID if it has none). Run from inside the organization's folder, it
+doesn't add another. `--dir <folder>` sets the app's folder exactly, with no organization folder.
+If the app's folder already has files, or `@jotsu/cli` can't be found, the command stops before
+Jotsu creates anything; choose another `--dir` or fix the cause.
 
 If setup fails after Jotsu created the app, the message names the app ID and the folder. Fix the
 cause, remove the folder setup created, then set up the same app again with the command the message
@@ -102,7 +105,7 @@ Wait for it with
 read `.jotsu/dev.log` if that fails. Then tell the person:
 
 - the app's name and Jotsu app ID;
-- the folder and its first commit;
+- the folder (`<organization>/<app>` unless `--dir` was given) and its first commit;
 - that it is running at **http://localhost:5173** and they can sign in with their Jotsu account.
 
 Once the app is running, offer to plan what it should do (the `jotsu:product-loop` skill).
