@@ -121,9 +121,30 @@ person whether to delete the app in Jotsu and start over.
 
 ## 6. Start the dev server and report
 
-In the new app folder, start the server as a background command, with its log where the template's
-instructions look for it. You own the dev server locally; this overrides the template's hosted rule
-"Codex must never start the dev server".
+You own the dev server locally; this overrides the template's hosted rule "Codex must never start
+the dev server".
+
+First give the app a preview entry, so the Claude desktop app can run it in its Browser pane. Write
+`.claude/launch.json` in the app folder (skip this if the file exists), naming the entry after the
+app's title, and commit it (`git add .claude/launch.json && git commit -m "Add the dev server
+preview"`):
+
+```json
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "<app title>",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "mkdir -p .jotsu && npm run dev 2>&1 | tee .jotsu/dev.log"],
+      "port": 5173
+    }
+  ]
+}
+```
+
+Then start the server in the app folder as a background command, with its log where the template's
+instructions look for it:
 
 ```bash
 mkdir -p .jotsu && npm run dev > .jotsu/dev.log 2>&1
@@ -131,11 +152,19 @@ mkdir -p .jotsu && npm run dev > .jotsu/dev.log 2>&1
 
 Wait for it with
 `curl --retry-connrefused --retry 60 --retry-delay 2 -sf -o /dev/null http://localhost:5173`, and
-read `.jotsu/dev.log` if that fails. Then tell the person:
+read `.jotsu/dev.log` if that fails.
+
+**If you have the desktop app's preview tool** (`preview_start`), open `http://localhost:5173`
+with it (its `url`), so the running app shows in the Browser pane on the right. Start the server
+by the entry's name only in a later session that runs in the app folder: the preview tool reads
+`.claude/launch.json` from the session's folder, which is still this one until the move in step 7.
+
+Then tell the person:
 
 - the app's name and Jotsu app ID;
 - the folder (`<organization>/<app>` unless `--dir` was given) and its first commit;
-- that it is running at **http://localhost:5173** and they can sign in with their Jotsu account.
+- that it is running at **http://localhost:5173** (in the Browser pane, if you opened it there) and
+  they can sign in with their Jotsu account.
 
 ## 7. Move this session into the app
 
