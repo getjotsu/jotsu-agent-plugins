@@ -13,9 +13,11 @@ in each app's own repository, under `artifacts/plan/`, not in this repo.
 ## Layout
 
 ```text
+LICENSE                             MIT
 .claude-plugin/marketplace.json     Marketplace definition; lists the plugins and their source paths
 plugins/jotsu/
-  .claude-plugin/plugin.json        Plugin manifest (name, displayName, version, description, icon)
+  .claude-plugin/plugin.json        Plugin manifest (name, displayName, version, description, icon, license,
+                                    privacy and terms URLs; the plugin directory requires the license)
   assets/icon.svg                   Jotsu's logo, the manifest's icon (read only by Anthropic's plugin directory)
   bin/                              CLIs on Claude Code's PATH (not the person's terminal) while the plugin is enabled:
     jotsu-plan-validate               check an app's loop state

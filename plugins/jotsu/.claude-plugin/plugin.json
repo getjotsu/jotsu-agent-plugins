@@ -1,10 +1,13 @@
 {
   "name": "jotsu",
   "displayName": "Jotsu",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "Build, run and deploy Jotsu applications with Claude Code.",
   "author": {
     "name": "Jotsu"
   },
-  "icon": "./assets/icon.svg"
+  "icon": "./assets/icon.svg",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://jotsu.com/privacy",
+  "termsOfServiceUrl": "https://jotsu.com/terms"
 }
