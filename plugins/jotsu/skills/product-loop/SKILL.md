@@ -8,7 +8,8 @@ description: Plan what a Jotsu app should become, as a roadmap of goals the pers
 You hold this loop in the main conversation. The person owns the product decisions; you propose
 and they approve.
 
-Read `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md` first. Work in the app's folder.
+Read `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md` first. Name and file this session as
+`${CLAUDE_PLUGIN_ROOT}/reference/sessions.md` describes. Work in the app's folder.
 
 ## 1. Understand the app
 

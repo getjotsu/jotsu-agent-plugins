@@ -112,7 +112,7 @@ test('jotsu-login --check reports a saved valid key without printing it', async 
     await f.saveKey();
     const saved = await check();
     assert.deepEqual([saved.code, saved.output.includes(KEY)], [0, false]);
-    assert.match(saved.output, /A valid Jotsu API key for the organization acme is saved/);
+    assert.match(saved.output, /A valid Jotsu API key for the organization Acme Inc \(acme\) is saved/);
 });
 
 test('without @jotsu/cli available it stops before creating anything in Jotsu', async (t) => {

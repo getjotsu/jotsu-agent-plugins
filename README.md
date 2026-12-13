@@ -46,6 +46,10 @@ whose folder it runs in (new apps go in `<organization slug>/<app>`), else the o
 several saved and none of those set, it stops and asks which. The MCP connection picks its key when
 Claude Code starts, so start Claude Code from the organization's folder or with `JOTSU_ORG=<slug>`.
 
+In the Claude desktop app, the skills name each session after its app (`Customer App`, then
+`Customer App / Plan the roadmap` and so on) and file it in a sidebar section named after the app's
+organization.
+
 ## Layout
 
 - `.claude-plugin/marketplace.json`: the marketplace definition.

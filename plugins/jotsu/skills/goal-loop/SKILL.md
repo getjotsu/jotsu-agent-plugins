@@ -8,7 +8,8 @@ description: Build the next goal of a Jotsu app's approved roadmap, task by task
 You hold this loop in the main conversation. Builders and the reviewer are subagents with fresh
 context; give them what they need, not this conversation.
 
-Read `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md` first. Work in the app's folder, on a clean Git
+Read `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md` first. Name and file this session as
+`${CLAUDE_PLUGIN_ROOT}/reference/sessions.md` describes. Work in the app's folder, on a clean Git
 working tree (commit or set aside unrelated changes with the person first).
 
 ## 1. Select the goal
