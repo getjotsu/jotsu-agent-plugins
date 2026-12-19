@@ -32,6 +32,8 @@ Promise.all([import('../lib/jotsu-credentials.mjs'), import('../lib/browser-logi
         organization = verified.organization;
     } else {
         ({ apiKey, organization } = await browserLogin(jotsuUrl, { org: values.org }));
+        // Confirm the new key works, as --check would, before saving it.
+        if (!(await credentials.verifyApiKey(jotsuUrl, apiKey)).valid) throw new Error(`${jotsuUrl} issued a key it then did not accept; nothing was saved. Run jotsu-login again.`);
     }
     const slug = credentials.slugFolder(organization?.slug);
     if (!slug) throw new Error(`${jotsuUrl} did not give that API key's organization a slug, so it can't be saved for it.`);

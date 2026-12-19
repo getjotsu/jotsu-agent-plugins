@@ -14,6 +14,14 @@ const MAX_CLIENT_NAME_LENGTH = 53;
 
 const base64Url = (bytes) => Buffer.from(bytes).toString('base64url');
 
+/** RFC 7636's S256 code challenge: base64url(SHA-256(verifier)), unpadded (43 characters). */
+export function codeChallenge(verifier) {
+    return base64Url(createHash('sha256').update(verifier).digest());
+}
+
+/** What to do when the browser sign-in can't finish: paste a key in the person's own terminal instead. */
+const PASTE_FALLBACK = 'use jotsu-login --paste in your own terminal to paste a key created under Settings → API keys';
+
 /** "Claude Code on <host>", the host cut to fit Jotsu's limit, so the person can tell their machines' keys apart. */
 export function clientName(host = hostname()) {
     const prefix = 'Claude Code on ';
@@ -21,17 +29,21 @@ export function clientName(host = hostname()) {
     return short ? `${prefix}${short}` : 'Claude Code';
 }
 
-/** Opens a URL in the person's browser: $BROWSER when set, else the platform's opener. Failure is not an error. */
-function openInBrowser(url) {
+/**
+ * Opens a URL in the person's browser: $BROWSER when set, else the platform's opener. Calls `failed` when no browser
+ * could be started (none installed, a headless machine); the printed address may still work, so it isn't fatal.
+ */
+function openInBrowser(url, failed) {
     const [command, args] = process.env.BROWSER ? [process.env.BROWSER, [url]]
         : process.platform === 'darwin' ? ['open', [url]]
             : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]]
                 : ['xdg-open', [url]];
     try {
         const child = spawn(command, args, { detached: true, stdio: 'ignore' });
-        child.on('error', () => {});
+        child.on('error', failed);
+        child.on('exit', (code) => { if (code) failed(); });
         child.unref();
-    } catch { /* The printed address still works. */ }
+    } catch { failed(); }
 }
 
 const page = (title, message) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title></head>`
@@ -44,9 +56,10 @@ const page = (title, message) => `<!DOCTYPE html><html><head><meta charset="utf-
  */
 export async function browserLogin(jotsuUrl, { org, log = (line) => process.stdout.write(`${line}\n`), timeoutMs = APPROVAL_TIMEOUT_MS } = {}) {
     const verifier = base64Url(randomBytes(32));
-    const challenge = base64Url(createHash('sha256').update(verifier).digest());
+    const challenge = codeChallenge(verifier);
     const state = base64Url(randomBytes(16));
     let settle;
+    let received = false;
     const result = new Promise((resolve, reject) => { settle = { resolve, reject }; });
 
     const server = createServer((request, response) => {
@@ -55,17 +68,19 @@ export async function browserLogin(jotsuUrl, { org, log = (line) => process.stdo
             response.writeHead(status, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
             response.end(page(title, message));
         };
-        // Anything else (a favicon, a stray request, another state) is ignored, so it can't end the sign-in.
-        if (request.method !== 'GET' || url.pathname !== '/callback' || url.searchParams.get('state') !== state) {
+        // Anything else (a favicon, a stray request, another state, a second callback) is refused, so it can't end
+        // the sign-in or exchange a code twice: the listener takes exactly one valid callback.
+        if (received || request.method !== 'GET' || url.pathname !== '/callback' || url.searchParams.get('state') !== state) {
             return answer(404, 'Not found', 'This address only receives Jotsu\'s sign-in.');
         }
+        received = true;
         const error = url.searchParams.get('error');
         if (error) {
-            answer(200, 'Sign-in cancelled', 'Nothing was saved. You can close this tab.');
+            answer(200, 'Sign-in cancelled', 'Cancelled. Nothing was saved. You can close this tab.');
             return settle.reject(new Error(error === 'access_denied' ? 'The sign-in was cancelled in the browser; nothing was saved.' : `Jotsu refused the sign-in (${error}); nothing was saved.`));
         }
         exchange(jotsuUrl, url.searchParams.get('code') ?? '', verifier, redirectUri).then((signedIn) => {
-            answer(200, 'Signed in to Jotsu', `Claude Code can now use ${escapeHtml(signedIn.organization.name || signedIn.organization.slug)}. You can close this tab and return to Claude Code.`);
+            answer(200, 'Signed in to Jotsu', `Signed in. Claude Code can now use ${escapeHtml(signedIn.organization.name || signedIn.organization.slug)}. You can close this tab.`);
             settle.resolve(signedIn);
         }, (exchangeError) => {
             answer(400, 'Sign-in failed', `${escapeHtml(exchangeError.message)} Close this tab and try again from Claude Code.`);
@@ -74,13 +89,13 @@ export async function browserLogin(jotsuUrl, { org, log = (line) => process.stdo
     });
     await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
     const redirectUri = `http://127.0.0.1:${server.address().port}/callback`;
-    const timer = setTimeout(() => settle.reject(new Error(`No approval arrived within ${Math.round(timeoutMs / 60_000)} minutes; nothing was saved. Run jotsu-login again, or use jotsu-login --paste to paste a key.`)), timeoutMs);
+    const timer = setTimeout(() => settle.reject(new Error(`No approval arrived within ${Math.round(timeoutMs / 60_000)} minutes; nothing was saved. Run jotsu-login again, or ${PASTE_FALLBACK}.`)), timeoutMs);
 
     const authorize = new URL('/cli/authorize', jotsuUrl);
     const params = { redirect_uri: redirectUri, state, code_challenge: challenge, code_challenge_method: 'S256', client_name: clientName(), ...(org ? { org } : {}) };
     for (const [name, value] of Object.entries(params)) authorize.searchParams.set(name, value);
     log(`Approve the sign-in in your browser. If it doesn't open, visit:\n  ${authorize.href}`);
-    openInBrowser(authorize.href);
+    openInBrowser(authorize.href, () => log(`Couldn't open a browser on this machine. Open the address above in a browser here, or ${PASTE_FALLBACK}.`));
 
     try { return await result; }
     finally { clearTimeout(timer); server.closeAllConnections?.(); server.close(); }
@@ -88,12 +103,21 @@ export async function browserLogin(jotsuUrl, { org, log = (line) => process.stdo
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 
+/**
+ * Exchanges the one-time code for a key, once: Jotsu uses up a code even when it refuses the exchange, so a failure
+ * means starting over. Redirects aren't followed, so the code and verifier go only to this site's token endpoint.
+ * Error messages name the status, never the code, verifier or key.
+ */
 async function exchange(jotsuUrl, code, verifier, redirectUri) {
     const response = await fetch(`${jotsuUrl}/api/cli/token`, {
-        method: 'POST', headers: { 'content-type': 'application/json' },
+        method: 'POST', headers: { 'content-type': 'application/json' }, redirect: 'manual',
         body: JSON.stringify({ code, code_verifier: verifier, redirect_uri: redirectUri }),
     });
     const body = await response.json().catch(() => null);
+    if (response.status === 429) throw new Error(`${jotsuUrl} is limiting sign-ins right now; nothing was saved. Wait a minute, then run jotsu-login again.`);
+    if (response.status === 400 && body?.error === 'invalid_grant') {
+        throw new Error(`${jotsuUrl} refused the sign-in (invalid_grant: the approval expired, was already used, or can no longer create keys); nothing was saved. Run jotsu-login again to start over.`);
+    }
     if (!response.ok || typeof body?.key !== 'string' || !body.key) {
         throw new Error(`${jotsuUrl} did not complete the sign-in (${response.status}${typeof body?.error === 'string' ? `: ${body.error}` : ''}); nothing was saved.`);
     }

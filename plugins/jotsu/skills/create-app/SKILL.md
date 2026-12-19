@@ -58,10 +58,11 @@ organization), sign the person in through their browser:
    that owns the app, if that matters) and select **Approve**. Give them the printed address in
    case no browser opened.
 3. When the command finishes, read its output: `Saved the key for …` means it worked. Otherwise
-   say what it reports (cancelled, refused, or no approval within 5 minutes) and offer to try again.
-   Then run `jotsu-login --check` to confirm.
+   say what it reports (cancelled, refused, rate-limited, or no approval within 5 minutes) and offer
+   to try again; when rate-limited, wait a minute first. Then run `jotsu-login --check` to confirm.
 
-If the browser sign-in can't work (no browser on this machine, or a Jotsu site without it), fall
+If the browser sign-in can't work (it prints `Couldn't open a browser on this machine`, the machine
+is reached over SSH, no approval arrived in time, or a Jotsu site without it), fall
 back to pasting a key, which the person creates at `<site>/settings/api-keys`. Never ask for the
 key in the conversation, pass it to a command, or type into a terminal for them:
 
