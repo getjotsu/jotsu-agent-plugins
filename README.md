@@ -32,7 +32,8 @@ that marketplace and add this one again, then install `jotsu@Jotsu`:
 
 The plugin connects Claude Code to Jotsu's MCP interface at `https://jotsu.com/mcp` (or
 `$JOTSU_URL/mcp`) with the organization API key saved by `jotsu-login`. Claude can then list,
-create and delete apps, manage their environment variables and check their deployment. Start
+create and delete apps, manage their environment variables, check their deployment and give a
+deployed app a custom domain (Pro). Start
 Claude Code with `JOTSU_URL=http://localhost:5959` to use a local Jotsu site.
 
 `jotsu-login` signs in through the browser: it opens Jotsu, the person chooses the organization

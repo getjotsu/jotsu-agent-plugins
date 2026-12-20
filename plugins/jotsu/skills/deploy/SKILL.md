@@ -42,3 +42,6 @@ Call `get_deployment` for the app (`APP_ID` in `wrangler.jsonc`) and read `produ
 `url` (for example with `curl -sI`), and tell the person the URL, the deployed commit (the local
 `HEAD` you deployed) and what you checked. If the app is not reachable yet, say so with what
 `get_deployment` reports.
+
+After a deploy, a Pro organization's app can be given a custom domain: see the `jotsu:manage-app`
+skill's "Custom domains".

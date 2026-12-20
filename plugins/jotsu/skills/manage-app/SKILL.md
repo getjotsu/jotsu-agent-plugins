@@ -1,6 +1,6 @@
 ---
 name: manage-app
-description: Look after a person's Jotsu apps from Claude Code. Use to list their apps, read, add, change or remove an app's environment variables, check an app's deployment, or delete an app.
+description: Look after a person's Jotsu apps from Claude Code. Use to list their apps, read, add, change or remove an app's environment variables, check an app's deployment, give a deployed app a custom domain (my own domain, point my domain at the app, a CNAME, use example.com for my app), or delete an app.
 ---
 
 # Manage Jotsu apps
@@ -46,6 +46,65 @@ app's name with the person before you change anything.
 
 `get_deployment` reports `production` (whether the app is deployed, and its URL) and `deploy`, the
 hosted workspace's latest deploy progress. To deploy, use the `jotsu:deploy` skill.
+
+## Custom domains
+
+A Pro organization can serve a deployed app at a domain it owns. Jotsu's tools: `list_domains`,
+`add_domain`, `verify_domain`, `set_primary_domain` and `remove_domain`, each with the `appId`
+(and the `hostname`, except to list). If they are missing, this Jotsu doesn't offer custom domains
+yet. When a tool refuses (a bad or Jotsu-owned hostname, Pro required, the app's domain limit, a
+domain another app has, an unknown domain, a domain not active yet, DNS or status briefly
+unavailable, custom domains not set up on this Jotsu), relay its message as is; for the brief
+outages, suggest trying again shortly.
+
+**Free organizations.** Custom domains need Pro: if `add_domain` says so, tell the person to upgrade
+in Jotsu's dashboard, under Settings, then Billing. An organization that leaves Pro keeps its
+domains, but page visits to them redirect (302) to the app's `jotsu.app` address and other
+requests get 404. Listing, verifying and removing still work; adding needs Pro again.
+
+**Add.** Call `add_domain`. Show the person both records to create at their DNS provider, each
+value in its own code block so it can be copied:
+
+- the TXT record (its name, `_jotsu-verification.<hostname>`, and value), which proves they own the
+  domain;
+- the CNAME (its name, the hostname, and target, `customers.jotsu.app`), which sends visitors to
+  Jotsu.
+
+A root domain such as `example.com` can't usually have a CNAME: it needs CNAME flattening at the
+DNS provider (Cloudflare supports it). Otherwise suggest a subdomain such as `www.example.com`.
+On Cloudflare DNS the CNAME may be proxied or DNS only; if proxied, set the zone's SSL/TLS mode to
+Full (strict).
+
+**Verify.** When the person says the records exist, call `verify_domain` once. If the domain is
+still `awaiting_ownership`, relay `errors[0]` and suggest waiting a few minutes before asking you
+to try again: DNS changes take time to show. Never retry in a loop.
+
+**Follow its status.** Call `list_domains` and say what the domain's `status` means:
+
+| Status | Meaning |
+| --- | --- |
+| `awaiting_ownership` | The TXT record hasn't been found; create it, then verify. |
+| `waiting_for_dns` | Ownership is proven; create the CNAME, or wait for it to show. |
+| `verifying`, `issuing_certificate` | Jotsu and Cloudflare are setting it up; wait a few minutes. |
+| `active` | The app is live at the domain. |
+| `needs_attention` | Something is wrong; relay its `errors`. |
+| `unknown` | Jotsu couldn't read the status; try again shortly. |
+
+To move a site that is already live elsewhere without downtime, mention the optional certificate
+TXT records `list_domains` gives after the ownership record: created first, they let the
+certificate issue before the CNAME is switched to Jotsu.
+
+**Primary.** Offer `set_primary_domain` (`primary: true`) only for an `active` domain, and say that
+page visits to the app's `jotsu.app` address will then redirect (301) there while the organization
+is on Pro. `primary: false` stops that.
+
+**Remove.** Removing takes the domain off the app. Name it and ask the person first; only after a
+clear yes call `remove_domain`. Then remind them to delete its TXT and CNAME records at their DNS
+provider, which Jotsu can't do.
+
+The person can do the same in a terminal with the Jotsu CLI: `jotsu domains list`,
+`add <hostname>`, `verify <hostname>` and `remove <hostname>` (which asks first, or takes
+`--yes`). Jotsu's guide is at `<site>/docs/deploy/custom-domain`.
 
 ## Delete an app
 
