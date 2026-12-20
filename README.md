@@ -47,6 +47,17 @@ whose folder it runs in (new apps go in `<organization slug>/<app>`), else the o
 several saved and none of those set, it stops and asks which. The MCP connection picks its key when
 Claude Code starts, so start Claude Code from the organization's folder or with `JOTSU_ORG=<slug>`.
 
+## Secrets
+
+`jotsu-secret <NAME>`, run in an app's folder, sets a secret (an API key, token or password) without
+its value passing through Claude. It opens a one-time page on `127.0.0.1` where the person enters a
+development value and a production value (or reuses the development value, or skips production).
+The development value is written to the app's `.dev.vars`; the production value is saved in Jotsu
+as a secret, which the deployed app picks up at its next deploy. The command prints only the name
+and what it set, never a value. `jotsu-secret <NAME> --paste` asks the same questions, hidden, in the
+person's own terminal. Names Jotsu manages (`APP_ID`, `JOTSU_URL`, `JWT_SECRET`, `JOTSU_API_KEY` and
+the bindings) are refused.
+
 In the Claude desktop app, the skills name each session after its app (`Customer App`, then
 `Customer App / Plan the roadmap` and so on) and file it in a sidebar section named after the app's
 organization.

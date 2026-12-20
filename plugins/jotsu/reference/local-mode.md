@@ -37,7 +37,8 @@ steps (`npm run typecheck`, `npm test`).
   the dev server;
   `.env` (git-ignored) holds `JOTSU_API_KEY` and `JWT_SECRET` for the deploy scripts;
   `wrangler.jsonc` holds `JOTSU_URL` and the development D1, KV and R2 bindings. Never read, print
-  or commit `.dev.vars` or `.env`.
+  or commit `.dev.vars` or `.env`. A new secret goes in with `jotsu-secret <NAME>`, which takes
+  its values from the person in the browser and writes `.dev.vars` and Jotsu itself.
 - `.jotsu/` is kept out of Git (`.git/info/exclude`).
 - Local D1 migrations: `npm run db:migrate:local`.
 - Loop state lives in `artifacts/plan/` as typed JSON. `jotsu-plan-validate` checks it.

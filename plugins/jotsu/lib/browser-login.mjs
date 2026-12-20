@@ -33,7 +33,7 @@ export function clientName(host = hostname()) {
  * Opens a URL in the person's browser: $BROWSER when set, else the platform's opener. Calls `failed` when no browser
  * could be started (none installed, a headless machine); the printed address may still work, so it isn't fatal.
  */
-function openInBrowser(url, failed) {
+export function openInBrowser(url, failed) {
     const [command, args] = process.env.BROWSER ? [process.env.BROWSER, [url]]
         : process.platform === 'darwin' ? ['open', [url]]
             : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]]
@@ -101,7 +101,7 @@ export async function browserLogin(jotsuUrl, { org, log = (line) => process.stdo
     finally { clearTimeout(timer); server.closeAllConnections?.(); server.close(); }
 }
 
-const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
+export const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 
 /**
  * Exchanges the one-time code for a key, once: Jotsu uses up a code even when it refuses the exchange, so a failure

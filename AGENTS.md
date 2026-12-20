@@ -24,9 +24,11 @@ plugins/jotsu/
     jotsu-login                       save a Jotsu API key per organization: approved in the browser, or --paste (hidden)
     jotsu-create-app                  create an app in Jotsu and set up its local repository
     jotsu-review-session              mint a local test-user session for the builder and reviewer
+    jotsu-secret                      set a secret's dev value in .dev.vars and its production value in Jotsu,
+                                      entered in a local browser form, or with --paste (hidden)
   lib/                              the logic behind each CLI (plan-validate, json-schema, create-app
                                     (runs `jotsu clone`), jotsu-credentials, browser-login, review-session,
-                                    mcp-headers)
+                                    app-secret, mcp-headers)
   scripts/jotsu-mcp-headers         Claude Code's headersHelper for .mcp.json; off the agent's PATH
   schemas/roadmap.schema.json       Schema for artifacts/plan/roadmap.json
   schemas/goal.schema.json          Schema for artifacts/plan/goals/<nn>-<slug>.json
@@ -51,6 +53,11 @@ Hooks go in the standard Claude Code plugin location, `plugins/jotsu/hooks/`. No
   headersHelper; keep it out of `bin/` so the agent can't run it. Choose a saved
   key only through `selectApiKey`, which never falls back to another
   organization's key.
+- **Never handle an app's secret values in the conversation either.** `jotsu-secret`
+  takes them from the person's browser (or `--paste` in their terminal), writes
+  `.dev.vars` and Jotsu itself, and prints only names. Skills send secrets through
+  it, never through `set_environment_variable`; keep values out of its output,
+  pages' error text and exceptions.
 - **No runtime dependencies.** The plugin runs on users' machines with only
   Node. Use only `node:` built-ins; don't add packages to `package.json` or
   vendor libraries. That's why `json-schema.mjs` exists.

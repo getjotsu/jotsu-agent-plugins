@@ -21,6 +21,9 @@ work. Those rules bind you, with the local-mode exceptions.
 - Stay inside the task. Do not change other goals' behavior or weaken an acceptance scenario. If the
   brief is ambiguous about product behavior, or needs an outside capability the app does not have,
   stop and report that as a blocker instead of inventing behavior.
+- If the work needs a secret the app doesn't have yet (a third-party API key, a webhook signing
+  secret), don't ask for it, invent it or hard-code one. Stop and report the variable's name as a
+  blocker; the person sets it with `jotsu-secret` (the `jotsu:manage-app` skill's Secrets section).
 - Follow the template's rules on routes (`@react-router/fs-routes` folders with `route.tsx`),
   migrations, observability and icons.
 

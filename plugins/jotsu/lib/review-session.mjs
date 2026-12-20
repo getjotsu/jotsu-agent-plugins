@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** Reads KEY=value pairs, as `jotsu clone` writes them to .dev.vars. */
-function readEnvFile(path) {
+export function readEnvFile(path) {
     const values = {};
     for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
         const match = /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(line);

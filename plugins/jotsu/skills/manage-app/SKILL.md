@@ -1,6 +1,6 @@
 ---
 name: manage-app
-description: Look after a person's Jotsu apps from Claude Code. Use to list their apps, read, add, change or remove an app's environment variables, check an app's deployment, give a deployed app a custom domain (my own domain, point my domain at the app, a CNAME, use example.com for my app), or delete an app.
+description: Look after a person's Jotsu apps from Claude Code. Use to list their apps, read, add, change or remove an app's environment variables, set a secret (an API key, token or password the app needs, locally and in production), check an app's deployment, give a deployed app a custom domain (my own domain, point my domain at the app, a CNAME, use example.com for my app), or delete an app.
 ---
 
 # Manage Jotsu apps
@@ -37,10 +37,37 @@ app's name with the person before you change anything.
   deployed version picks the change up at its next deploy (`jotsu:deploy`). Say so when it is deployed.
 - When `redeploysProduction` is true, the change redeploys the live app. Ask the person first, and
   pass `impactAcknowledged: true` only after they agree.
-- Mark keys, tokens and passwords as secrets (`isSecret: true`). Take a secret value from the
-  person's own words or a file they named; never echo it back.
-- Locally the app reads `.dev.vars`; a changed value reaches the local app when the person copies
-  it there or sets the app up again. Don't read or edit `.env` or `.dev.vars` yourself.
+- Use these tools for plain (not secret) variables only. Locally the app reads `.dev.vars`; a
+  changed plain value reaches the local app when the person copies it there or sets the app up
+  again. Don't read or edit `.env` or `.dev.vars` yourself.
+
+## Secrets
+
+Keys, tokens, passwords and anything else secret are set with `jotsu-secret`, never with
+`set_environment_variable`, so the value never passes through the conversation.
+
+1. Agree the variable's name with the person (upper case, letters, digits and underscores).
+2. Before running it, tell the person, in these words or close to them: "A page will open in your
+   browser where you enter the development value and the production value. What you type there goes
+   straight to `.dev.vars` on this computer and to Jotsu. It is never sent to Claude, so please don't
+   paste it here."
+3. In the app's folder, run `jotsu-secret <NAME>` (add `--url <site>` with `JOTSU_URL` from
+   `wrangler.jsonc` when it isn't `https://jotsu.com`, and `--org <slug>` when asked). Run it in the
+   background and wait for it: it ends when the person saves or cancels the form, or after 10 minutes.
+   In the page the person can give a different production value, reuse the development value, or not
+   set it in production.
+4. Report what it printed: which of `.dev.vars` and Jotsu it set, and when production picks the
+   value up. If the dev server is running, restart it so it loads the value.
+
+If the browser can't open (SSH, no desktop), give the person this command for their own terminal,
+where they type the values hidden: the absolute path of `jotsu-secret` in the plugin's `bin/`,
+then `<NAME> --paste`, run from the app's folder.
+
+Exit code 1 means nothing was saved: relay the message (a reserved name, a variable already stored
+as plain, a cancelled form, or Jotsu's refusal). Never pass a value on the command line, never read
+`.dev.vars` to check it, and never ask for a secret in the conversation. If the person pastes one
+here anyway, don't use it: tell them it is now in this conversation, suggest they replace the key at
+its provider, and set the new one with `jotsu-secret`.
 
 ## Deployment
 
