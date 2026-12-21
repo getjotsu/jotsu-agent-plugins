@@ -56,7 +56,8 @@ The development value is written to the app's `.dev.vars`; the production value 
 as a secret, which the deployed app picks up at its next deploy. The command prints only the name
 and what it set, never a value. `jotsu-secret <NAME> --paste` asks the same questions, hidden, in the
 person's own terminal. Names Jotsu manages (`APP_ID`, `JOTSU_URL`, `JWT_SECRET`, `JOTSU_API_KEY` and
-the bindings) are refused.
+the bindings) are refused. Asking Claude to "set DUFFEL_API_KEY" opens the form. A session that was
+open while the plugin was updated keeps the old skills: start a new one after updating.
 
 In the Claude desktop app, the skills name each session after its app (`Customer App`, then
 `Customer App / Plan the roadmap` and so on) and file it in a sidebar section named after the app's

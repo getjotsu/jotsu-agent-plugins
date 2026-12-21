@@ -1,6 +1,6 @@
 ---
 name: manage-app
-description: Look after a person's Jotsu apps from Claude Code. Use to list their apps, read, add, change or remove an app's environment variables, set a secret (an API key, token or password the app needs, locally and in production), check an app's deployment, give a deployed app a custom domain (my own domain, point my domain at the app, a CNAME, use example.com for my app), or delete an app.
+description: Look after a person's Jotsu apps from Claude Code. Use to list their apps, read, add, change or remove an app's environment variables, set a secret by opening a local form ("set DUFFEL_API_KEY", "add my Stripe key", any name like *_API_KEY, *_TOKEN, *_SECRET or *_PASSWORD), check an app's deployment, give a deployed app a custom domain (my own domain, point my domain at the app, a CNAME, use example.com for my app), or delete an app.
 ---
 
 # Manage Jotsu apps
@@ -44,9 +44,18 @@ app's name with the person before you change anything.
 ## Secrets
 
 Keys, tokens, passwords and anything else secret are set with `jotsu-secret`, never with
-`set_environment_variable`, so the value never passes through the conversation.
+`set_environment_variable`, so the value never passes through the conversation. You never see or
+enter the value: running the command only opens a form for the person. Use it even where a tool's
+description suggests the Dashboard or `npx @jotsu/cli env set`.
 
-1. Agree the variable's name with the person (upper case, letters, digits and underscores).
+A name like `DUFFEL_API_KEY`, `STRIPE_SECRET_KEY`, `*_TOKEN` or `*_PASSWORD` is a secret; don't ask
+whether it is. When the person asks to set one, open the form in this turn. Don't first ask where
+the key should live, and don't hold back because no code reads it yet or the roadmap plans another
+design (such as an MCP server): set it, then mention that in a sentence.
+
+1. Use the name the person gave. If they only named the service ("my Duffel key"), use the name the
+   app's code expects, else the usual one (`DUFFEL_API_KEY`), and say which. The app is the one whose
+   folder you are in; ask only when you aren't in an app's folder.
 2. Before running it, tell the person, in these words or close to them: "A page will open in your
    browser where you enter the development value and the production value. What you type there goes
    straight to `.dev.vars` on this computer and to Jotsu. It is never sent to Claude, so please don't
@@ -58,6 +67,9 @@ Keys, tokens, passwords and anything else secret are set with `jotsu-secret`, ne
    set it in production.
 4. Report what it printed: which of `.dev.vars` and Jotsu it set, and when production picks the
    value up. If the dev server is running, restart it so it loads the value.
+
+If `jotsu-secret` isn't found, the plugin was updated while this session was open: ask the person to
+restart Claude Code (or start a new session) and ask again.
 
 If the browser can't open (SSH, no desktop), give the person this command for their own terminal,
 where they type the values hidden: the absolute path of `jotsu-secret` in the plugin's `bin/`,
