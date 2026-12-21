@@ -231,8 +231,9 @@ export async function collectInBrowser({ name, appId, production, apply, log = (
     const server = createServer((request, response) => {
         const origin = `http://127.0.0.1:${server.address().port}`;
         const answer = (status, html) => {
+            // same-origin, not no-referrer: under no-referrer browsers post the form with `Origin: null`, which is refused below.
             response.writeHead(status, {
-                'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer',
+                'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'same-origin',
                 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'",
             });
             response.end(html);

@@ -55,7 +55,9 @@ import { writeFileSync } from 'node:fs';
 const address = new URL(process.argv[2]);
 const seen = {};
 seen.wrongPath = (await fetch(new URL('/elsewhere', address))).status;
-seen.form = await (await fetch(address)).text();
+const formResponse = await fetch(address);
+seen.referrerPolicy = formResponse.headers.get('referrer-policy');
+seen.form = await formResponse.text();
 seen.crossSite = (await fetch(address, { method: 'POST', headers: { origin: 'https://evil.test', 'content-type': 'application/x-www-form-urlencoded' }, body: 'action=save' })).status;
 const pages = [];
 for (const form of JSON.parse(process.env.JOTSU_TEST_FORM)) {
@@ -98,6 +100,7 @@ test('the browser form writes the development value to .dev.vars and saves the p
     assert.equal(seen.wrongPath, 404);
     assert.equal(seen.crossSite, 403, 'a post from another site is refused');
     assert.match(seen.form, /The values are never sent to Claude\./);
+    assert.equal(seen.referrerPolicy, 'same-origin', 'no-referrer would make browsers post the form with Origin: null');
     assert.match(seen.form, /type="password"/);
     assert.equal(seen.pages[0].status, 200);
     assert.match(seen.pages[0].text, /STRIPE_SECRET_KEY saved/);
