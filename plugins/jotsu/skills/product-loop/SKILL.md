@@ -16,11 +16,18 @@ Read `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md` first. Name and file this s
 - Read the app's `AGENTS.md`, `artifacts/` and `docs/` to know what the template already does.
 - Ask what the app is for, who uses it and what they need to get done. Ask only the questions whose
   answers change the plan; make routine choices yourself and say what you chose.
-- An app that needs an outside system (a CRM, payments, email) reaches it through an MCP server the
-  person connects in Jotsu, not a hand-written API integration. If none is available, say so and
-  keep that capability in a later goal. A locally built app can't reach those servers yet (its local
-  signing secret isn't the one Jotsu holds), so put such capabilities after the goals that work
-  without them.
+- An app reaches an outside system (a CRM, payments, email) through an MCP server the person
+  connects in Jotsu, or by calling the provider's API from its server code with a key the person
+  saves as the app's secret. The person's choice decides. Without one, use a connected MCP server
+  that covers the need, otherwise the provider's documented API. AI model calls still go through
+  Jotsu inference.
+  - Direct API integrations work locally once the key is set, so plan them where they belong in the
+    roadmap; don't defer them for lack of an MCP server. Tell the person which provider and secret
+    name (such as `RESEND_API_KEY`) the goal needs; the key is set with `jotsu-secret` (the
+    `jotsu:manage-app` skill's Secrets section), never in the conversation.
+  - A locally built app can't reach MCP servers yet (its local signing secret isn't the one Jotsu
+    holds), so put capabilities that use one after the goals that work without them.
+  - If neither path can cover the need, say so rather than building a stand-in.
 
 ## 2. Propose the roadmap
 

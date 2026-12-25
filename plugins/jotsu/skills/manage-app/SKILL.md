@@ -111,8 +111,11 @@ value in its own code block so it can be copied:
 
 A root domain such as `example.com` can't usually have a CNAME: it needs CNAME flattening at the
 DNS provider (Cloudflare supports it). Otherwise suggest a subdomain such as `www.example.com`.
-On Cloudflare DNS the CNAME may be proxied or DNS only; if proxied, set the zone's SSL/TLS mode to
-Full (strict).
+On Cloudflare DNS, tell the person to set the CNAME's proxy status to DNS only (gray cloud) before
+saving it, since Cloudflare proxies new records by default: a proxied record can fail with Error 1014
+(CNAME Cross-User Banned). If they see that error with DNS only set, the domain usually isn't active
+in Jotsu yet: check its status as below. The steps are at
+`<site>/docs/deploy/custom-domain#if-you-see-error-1014`.
 
 **Verify.** When the person says the records exist, call `verify_domain` once. If the domain is
 still `awaiting_ownership`, relay `errors[0]` and suggest waiting a few minutes before asking you

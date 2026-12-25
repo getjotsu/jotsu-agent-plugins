@@ -23,6 +23,7 @@ them before changing the app:
 | `npm test` needs the dev server already running | Make sure the server responds before `npm test`. |
 | `npm run test:cold-start` must not run while the managed server runs | Don't run it: it checks a hosted preview and needs `JOTSU_DEV_HOST`. |
 | `docs/playbooks/testing.md`: the managed development server is already running; if it is unavailable, report the MCP check as blocked | Start the server as above, then run the MCP check. |
+| MCP is the default for external tools or outside data, or direct third-party fetches are barred (in `AGENTS.md` or the app's docs) | The app reaches an outside system through an MCP server connected in Jotsu, or by calling the provider's API with a key the person saves as the app's secret. The person's choice, or the approved plan, decides; without one, use a connected MCP server that covers the need, otherwise the provider's documented API. Call the provider only from server code, and never put the key in source, logs or browser code. Connected MCP servers are still reached only through the Jotsu proxy, and AI model calls still go through Jotsu inference. |
 | Instructions addressed to "Codex" | They apply to you. |
 | "Initial build instructions": read `docs/reference/build-contract.md` | No template ships it; the goal and task brief replace it. |
 
