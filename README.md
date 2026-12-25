@@ -47,6 +47,13 @@ whose folder it runs in (new apps go in `<organization slug>/<app>`), else the o
 several saved and none of those set, it stops and asks which. The MCP connection picks its key when
 Claude Code starts, so start Claude Code from the organization's folder or with `JOTSU_ORG=<slug>`.
 
+## Jotsu's documentation
+
+The skills and the builder check Jotsu's public docs at `https://jotsu.com/docs` when a plan or task
+depends on how the platform behaves. `plugins/jotsu/reference/docs.md` lists which page covers what;
+update it when docs pages are added, moved or removed. The app's own `AGENTS.md` still decides how
+its code is written.
+
 ## Secrets
 
 `jotsu-secret <NAME>`, run in an app's folder, sets a secret (an API key, token or password) without

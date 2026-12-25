@@ -41,7 +41,10 @@ Write `artifacts/plan/goals/<nn>-<slug>.json` (schema:
   that must pass (at least `npm run typecheck` and `npm test`). `dependencies` names earlier tasks
   it needs.
 
-Inspect the current source before deciding the approach; a small experiment is fine. Validate,
+Inspect the current source before deciding the approach; a small experiment is fine. When a task
+depends on how Jotsu behaves, read the page that covers it, listed in
+`${CLAUDE_PLUGIN_ROOT}/reference/docs.md`, and put what the builder needs from it in the task's
+`brief`, with the page's URL. Validate,
 show the person the scenarios and tasks briefly, and commit the plan (`Plan G1: <title>`).
 
 ## 3. Build each task

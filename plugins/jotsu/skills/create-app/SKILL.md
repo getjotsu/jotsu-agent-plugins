@@ -22,6 +22,9 @@ Ask for the app's name, and which template to start from if the request doesn't 
 | `customer-app` | A public site with a signed-in customer area. |
 | `customer-crm`, `issue-tracker`, `inventory-manager`, `finance-dashboard`, `documentation-site`, `saas-storefront` | A ready-made example of that kind of app, built on one of the two above. |
 
+If the person is unsure which fits, compare them with the template page listed in
+`${CLAUDE_PLUGIN_ROOT}/reference/docs.md`.
+
 The Jotsu site is `https://jotsu.com` unless the person names another. A local Jotsu site is
 usually `http://localhost:5959`; pass it as `--url` to every command below.
 

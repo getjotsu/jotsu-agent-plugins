@@ -20,6 +20,9 @@ the key is saved, ask the person to run `/mcp`, pick `plugin:jotsu:jotsu` and ch
 appear after that. Jotsu signs in with the saved key, not OAuth: don't use a `jotsu` authenticate
 tool. Local Jotsu is reached by starting Claude Code with `JOTSU_URL=http://localhost:5959`.
 
+For a question about Jotsu these steps don't answer (pricing, balance, what the platform supports),
+read the page that covers it, listed in `${CLAUDE_PLUGIN_ROOT}/reference/docs.md`.
+
 ## Find the app
 
 Use `list_apps`. Inside an app folder, its ID is `APP_ID` in `wrangler.jsonc`'s `vars`. Confirm the

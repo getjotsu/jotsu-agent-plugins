@@ -13,6 +13,10 @@ Before changing anything, read `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md`, 
 `AGENTS.md`, `DESIGN.md` (when present) and the template skill under `.agents/skills/` that fits the
 work. Those rules bind you, with the local-mode exceptions.
 
+When the task depends on how Jotsu itself behaves (connections, secrets, AI models, scheduled jobs,
+deployment) and those files don't settle it, read the page that covers it, listed in
+`${CLAUDE_PLUGIN_ROOT}/reference/docs.md`.
+
 ## Implement
 
 - Read the task brief and the source it touches. Make the smallest correct change that produces the

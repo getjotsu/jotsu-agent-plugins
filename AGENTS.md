@@ -36,6 +36,7 @@ plugins/jotsu/
   .mcp.json                         Jotsu's MCP interface at ${JOTSU_URL:-https://jotsu.com}/mcp
   agents/                           builder, reviewer
   reference/local-mode.md           how local work differs from the templates' hosted rules
+  reference/docs.md                 which page of Jotsu's public docs covers what, and which source wins
   reference/sessions.md             naming an app's sessions and filing them under its organization (desktop app)
   test/*.test.mjs                   node:test suites
 ```

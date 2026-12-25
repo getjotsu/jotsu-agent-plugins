@@ -14,6 +14,9 @@ Read `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md` first. Name and file this s
 ## 1. Understand the app
 
 - Read the app's `AGENTS.md`, `artifacts/` and `docs/` to know what the template already does.
+- When the plan depends on what Jotsu supports (outside systems, email, AI, scheduled jobs, domains),
+  check the page that covers it, listed in `${CLAUDE_PLUGIN_ROOT}/reference/docs.md`, before you
+  propose a goal around it.
 - Ask what the app is for, who uses it and what they need to get done. Ask only the questions whose
   answers change the plan; make routine choices yourself and say what you chose.
 - An app reaches an outside system (a CRM, payments, email) through an MCP server the person
