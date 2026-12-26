@@ -1,12 +1,12 @@
 # Jotsu agent plugins
 
-This repository holds Jotsu's plugins for AI coding agents. It currently
-contains the Claude Code marketplace and plugin for building Jotsu applications
-locally. Claude Code runs the product, goal and build loops on the
-user's machine. Jotsu provides accounts, environment variables, deployment and
+This repository holds Jotsu's plugin for AI coding agents: one plugin, for Claude Code and Codex,
+for building Jotsu applications locally. Claude Code runs the product, goal and build loops on the
+user's machine. Codex can create, run, plan, manage and deploy apps; its goal and build loops are
+not supported yet. Jotsu provides accounts, environment variables, deployment and
 the app runtime.
 
-## Install
+## Install in Claude Code
 
 In Claude Code:
 
@@ -27,6 +27,26 @@ that marketplace and add this one again, then install `jotsu@Jotsu`:
 /plugin marketplace add getjotsu/jotsu-agent-plugins
 /plugin install jotsu@Jotsu
 ```
+
+## Install in Codex
+
+In a terminal, then start a new Codex session:
+
+```text
+codex plugin marketplace add getjotsu/jotsu-agent-plugins
+codex plugin add jotsu@Jotsu
+```
+
+Ask Codex to create a Jotsu app or list your Jotsu apps; it signs you in through the browser the first
+time. What differs from Claude Code:
+
+- Codex's sandbox blocks network access, local servers and Git commits, so Codex asks for approval to
+  sign in, create an app, run it, commit and deploy.
+- After the first sign-in, start a new session so the Jotsu tools connect.
+- The Jotsu tools reach `https://jotsu.com` only. They use the key of the organization whose folder
+  Codex was started in, else the only key saved; `JOTSU_URL`, `JOTSU_ORG` and `JOTSU_API_KEY` don't
+  reach them.
+- The tools need Codex's own folder at `~/.codex` (no `CODEX_HOME` elsewhere).
 
 ## Jotsu tools in Claude Code
 
@@ -57,7 +77,7 @@ its code is written.
 ## Secrets
 
 `jotsu-secret <NAME>`, run in an app's folder, sets a secret (an API key, token or password) without
-its value passing through Claude. It opens a one-time page on `127.0.0.1` where the person enters a
+its value passing through the AI. It opens a one-time page on `127.0.0.1` where the person enters a
 development value and a production value (or reuses the development value, or skips production).
 The development value is written to the app's `.dev.vars`; the production value is saved in Jotsu
 as a secret, which the deployed app picks up at its next deploy. The command prints only the name
@@ -72,8 +92,9 @@ organization.
 
 ## Layout
 
-- `.claude-plugin/marketplace.json`: the marketplace definition.
-- `plugins/jotsu/`: the plugin (skills, agents, hooks and MCP configuration).
+- `.claude-plugin/marketplace.json`: the marketplace definition, which Codex reads too.
+- `plugins/jotsu/`: the plugin (skills, agents, hooks and MCP configuration). Codex uses its
+  `.codex-plugin/` manifest and MCP file, and the same skills.
 
 ## Loop state
 

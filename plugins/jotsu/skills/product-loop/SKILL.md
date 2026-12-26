@@ -5,17 +5,20 @@ description: Plan what a Jotsu app should become, as a roadmap of goals the pers
 
 # Product loop: plan the app's roadmap
 
+In Codex, read `../../reference/codex.md` before anything else here. Paths starting with `../../` are
+relative to this skill's folder, not the app's.
+
 You hold this loop in the main conversation. The person owns the product decisions; you propose
 and they approve.
 
-Read `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md` first. Name and file this session as
-`${CLAUDE_PLUGIN_ROOT}/reference/sessions.md` describes. Work in the app's folder.
+Read `../../reference/local-mode.md` first. Name and file this session as
+`../../reference/sessions.md` describes. Work in the app's folder.
 
 ## 1. Understand the app
 
 - Read the app's `AGENTS.md`, `artifacts/` and `docs/` to know what the template already does.
 - When the plan depends on what Jotsu supports (outside systems, email, AI, scheduled jobs, domains),
-  check the page that covers it, listed in `${CLAUDE_PLUGIN_ROOT}/reference/docs.md`, before you
+  check the page that covers it, listed in `../../reference/docs.md`, before you
   propose a goal around it.
 - Ask what the app is for, who uses it and what they need to get done. Ask only the questions whose
   answers change the plan; make routine choices yourself and say what you chose.
@@ -34,7 +37,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md` first. Name and file this s
 
 ## 2. Propose the roadmap
 
-Write `artifacts/plan/roadmap.json` (schema: `${CLAUDE_PLUGIN_ROOT}/schemas/roadmap.schema.json`):
+Write `artifacts/plan/roadmap.json` (schema: `../../schemas/roadmap.schema.json`):
 
 - `vision`: one or two sentences on what the app is for and who uses it.
 - `goals`: ordered outcomes, each something the person can *do* when it is done, stated in their

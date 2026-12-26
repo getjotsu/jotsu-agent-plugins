@@ -2,9 +2,9 @@
 // Saves a Jotsu API key for a Jotsu site, under its organization's slug, without showing it. Each organization's key
 // is kept, so signing in to another one adds a key. The site is --url, else JOTSU_URL, else https://jotsu.com.
 // Usage: jotsu-login [--org <slug>] [--url <jotsu-url>]          approve in the browser; Jotsu sends the key back to
-//                                                               this command (Claude Code may run it: the key is never printed)
+//                                                               this command (the agent may run it: the key is never printed)
 //        jotsu-login --paste [--url <jotsu-url>]                 paste a key, hidden, in the person's own terminal
-//        jotsu-login --check [--org <slug>] [--url <jotsu-url>]  report whether a valid key is saved (for Claude Code);
+//        jotsu-login --check [--org <slug>] [--url <jotsu-url>]  report whether a valid key is saved (for the agent);
 //                                                               the organization is --org, else JOTSU_ORG, else the
 //                                                               one whose folder this runs in, else the only one saved
 Promise.all([import('../lib/jotsu-credentials.mjs'), import('../lib/browser-login.mjs')]).then(async ([credentials, { browserLogin }]) => {

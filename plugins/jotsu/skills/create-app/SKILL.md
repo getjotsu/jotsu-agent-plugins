@@ -5,6 +5,9 @@ description: Create a new Jotsu app and run it locally. Use when the person asks
 
 # Create and run a Jotsu app
 
+In Codex, read `../../reference/codex.md` before anything else here. Paths starting with `../../` are
+relative to this skill's folder, not the app's.
+
 This creates the app in the person's Jotsu account, sets up its local Git repository from a Jotsu
 template, and runs it at `http://localhost:5173`. Jotsu stores no source code. The local repository
 is the app's source.
@@ -23,7 +26,7 @@ Ask for the app's name, and which template to start from if the request doesn't 
 | `customer-crm`, `issue-tracker`, `inventory-manager`, `finance-dashboard`, `documentation-site`, `saas-storefront` | A ready-made example of that kind of app, built on one of the two above. |
 
 If the person is unsure which fits, compare them with the template page listed in
-`${CLAUDE_PLUGIN_ROOT}/reference/docs.md`.
+`../../reference/docs.md`.
 
 The Jotsu site is `https://jotsu.com` unless the person names another. A local Jotsu site is
 usually `http://localhost:5959`; pass it as `--url` to every command below.
@@ -128,26 +131,9 @@ person whether to delete the app in Jotsu and start over.
 You own the dev server locally; this overrides the template's hosted rule "Codex must never start
 the dev server".
 
-First give the app a preview entry, so the Claude desktop app can run it in its Browser pane. Write
-`.claude/launch.json` in the app folder (skip this if the file exists), naming the entry after the
-app's title, and commit it (`git add .claude/launch.json && git commit -m "Add the dev server
-preview"`):
+In Claude Code, first give the app its preview entry, as `../../reference/claude-desktop.md` describes.
 
-```json
-{
-  "version": "0.0.1",
-  "configurations": [
-    {
-      "name": "<app title>",
-      "runtimeExecutable": "sh",
-      "runtimeArgs": ["-c", "mkdir -p .jotsu && npm run dev 2>&1 | tee .jotsu/dev.log"],
-      "port": 5173
-    }
-  ]
-}
-```
-
-Then start the server in the app folder as a background command, with its log where the template's
+Start the server in the app folder as a background command, with its log where the template's
 instructions look for it:
 
 ```bash
@@ -158,10 +144,7 @@ Wait for it with
 `curl --retry-connrefused --retry 60 --retry-delay 2 -sf -o /dev/null http://localhost:5173`, and
 read `.jotsu/dev.log` if that fails.
 
-**If you have the desktop app's preview tool** (`preview_start`), open `http://localhost:5173`
-with it (its `url`), so the running app shows in the Browser pane on the right. Start the server
-by the entry's name only in a later session that runs in the app folder: the preview tool reads
-`.claude/launch.json` from the session's folder, which is still this one until the move in step 7.
+If you have the Claude desktop app's preview tool, open the running app with it, as that file describes.
 
 Then tell the person:
 
@@ -170,18 +153,13 @@ Then tell the person:
 - that it is running at **http://localhost:5173** (in the Browser pane, if you opened it there) and
   they can sign in with their Jotsu account.
 
-## 7. Move this session into the app
+## 7. Continue in the app's folder
 
-Work on the app happens in its own folder, so make this session the app's:
+Work on the app happens in its own folder:
 
-- **If you can move this session to another folder** (in the Claude desktop app), move it to the
-  `Folder:` path `jotsu-create-app` printed. The move takes effect when your turn ends, so keep
-  using full paths until then.
-- **If you can rename this session and file it in the sidebar's sections**, name it after the
-  app's title (the one given to `--title`, or for `--app` the app's name in Jotsu) and file it
-  under the organization's section, as `${CLAUDE_PLUGIN_ROOT}/reference/sessions.md` describes.
-  The organization is the one step 3's `jotsu-login --check` named.
-- **Otherwise**, tell the person to open the folder in Claude Code (`cd <folder> && claude` in a
-  terminal) to keep working on the app there.
+- **In the Claude desktop app**, move, name and file this session as
+  `../../reference/claude-desktop.md` describes.
+- **Otherwise**, tell the person to open the folder in their coding agent (`cd <folder>`, then
+  `claude` or `codex`, in a terminal) to keep working on the app there.
 
 Once the app is running, offer to plan what it should do (the `jotsu:product-loop` skill).

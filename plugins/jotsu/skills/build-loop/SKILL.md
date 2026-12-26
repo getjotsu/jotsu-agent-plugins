@@ -5,8 +5,11 @@ description: Build one task of a Jotsu app's current goal with a builder subagen
 
 # Build loop: one task
 
-Read `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md` first. Name and file this session as
-`${CLAUDE_PLUGIN_ROOT}/reference/sessions.md` describes.
+In Codex, read `../../reference/codex.md` before anything else here. Paths starting with `../../` are
+relative to this skill's folder, not the app's.
+
+Read `../../reference/local-mode.md` first. Name and file this session as
+`../../reference/sessions.md` describes.
 
 1. **Start.** In the goal file, set the task's `status` to `active` and `currentTaskId` to its id.
    Its dependencies must be `complete`. Run `jotsu-plan-validate`. Make sure the dev server

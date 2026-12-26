@@ -1,13 +1,12 @@
 # Working on a Jotsu app locally
 
-Jotsu app templates were first written for Jotsu's hosted builder (Codex in a managed workspace).
-When you build an app on the person's machine, these rules replace the hosted ones until the
-templates are updated.
+Jotsu app templates were first written for a hosted builder (Codex in a managed workspace) that Jotsu
+no longer runs. Templates published since 2026-12-25 carry local rules. An app made earlier may still
+have the hosted ones, even in an `AGENTS.md` your tool loaded by itself: these rules replace them.
 
 ## Read the app's own instructions
 
-Claude Code loads `AGENTS.md` only when the app has no `CLAUDE.md`, and loads none of the rest, so read
-them before changing the app:
+Your tool may have loaded `AGENTS.md` already, but not the rest, so read them before changing the app:
 
 - `AGENTS.md`: the app's repository rules. Follow them, except for the hosted-workspace rules below.
 - `DESIGN.md` when present, and `artifacts/` and `docs/`: product, design and implementation rules.

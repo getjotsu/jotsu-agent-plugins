@@ -5,8 +5,8 @@ what the plugin does for its users; this file covers how to change it.
 
 ## What this repo is
 
-A Claude Code plugin marketplace, `Jotsu` (`.claude-plugin/marketplace.json`), that
-publishes one plugin, `jotsu` (`plugins/jotsu/`), installed as `jotsu@Jotsu`. The plugin runs the product,
+A plugin marketplace for Claude Code and Codex, `Jotsu` (`.claude-plugin/marketplace.json`, which both
+read), that publishes one plugin, `jotsu` (`plugins/jotsu/`), installed as `jotsu@Jotsu`. The plugin runs the product,
 goal and build loops for Jotsu apps on the user's machine. The loop state lives
 in each app's own repository, under `artifacts/plan/`, not in this repo.
 
@@ -18,6 +18,9 @@ LICENSE                             MIT
 plugins/jotsu/
   .claude-plugin/plugin.json        Plugin manifest (name, displayName, version, description, icon, license,
                                     privacy and terms URLs; the plugin directory requires the license)
+  .codex-plugin/plugin.json         Codex's manifest; Codex reads it instead of .claude-plugin/plugin.json
+  .codex-plugin/mcp.json            Jotsu's MCP interface for Codex, with the headers helper at its versioned install path
+  assets/icon-square.svg            The same logo on a square canvas, for Codex
   assets/icon.svg                   Jotsu's logo, the manifest's icon (read only by Anthropic's plugin directory)
   bin/                              CLIs on Claude Code's PATH (not the person's terminal) while the plugin is enabled:
     jotsu-plan-validate               check an app's loop state
@@ -28,14 +31,16 @@ plugins/jotsu/
                                       entered in a local browser form, or with --paste (hidden)
   lib/                              the logic behind each CLI (plan-validate, json-schema, create-app
                                     (runs `jotsu clone`), jotsu-credentials, browser-login, review-session,
-                                    app-secret, mcp-headers)
-  scripts/jotsu-mcp-headers         Claude Code's headersHelper for .mcp.json; off the agent's PATH
+                                    app-secret, mcp-headers, agent-name)
+  scripts/jotsu-mcp-headers         headers helper for .mcp.json and .codex-plugin/mcp.json; off the agent's PATH
   schemas/roadmap.schema.json       Schema for artifacts/plan/roadmap.json
   schemas/goal.schema.json          Schema for artifacts/plan/goals/<nn>-<slug>.json
   skills/                           create-app, product-loop, goal-loop, build-loop, manage-app, deploy
-  .mcp.json                         Jotsu's MCP interface at ${JOTSU_URL:-https://jotsu.com}/mcp
+  .mcp.json                         Claude Code's connection to Jotsu's MCP interface at ${JOTSU_URL:-https://jotsu.com}/mcp
   agents/                           builder, reviewer
   reference/local-mode.md           how local work differs from the templates' hosted rules
+  reference/codex.md                what Codex does differently; every skill sends Codex here first
+  reference/claude-desktop.md       a new app's preview entry, Browser pane and session move (Claude Code only)
   reference/docs.md                 which page of Jotsu's public docs covers what, and which source wins
   reference/sessions.md             naming an app's sessions and filing them under its organization (desktop app)
   test/*.test.mjs                   node:test suites
@@ -50,8 +55,8 @@ Hooks go in the standard Claude Code plugin location, `plugins/jotsu/hooks/`. No
   browser (`lib/browser-login.mjs`; Claude Code may run this, since the key is
   never printed), or with `--paste` from the person's own terminal. Other CLIs
   read the saved file or `JOTSU_API_KEY` and never print it. The one exception is
-  `scripts/jotsu-mcp-headers`, which writes the key to Claude Code as the MCP
-  headersHelper; keep it out of `bin/` so the agent can't run it. Choose a saved
+  `scripts/jotsu-mcp-headers`, which writes the key to Claude Code or Codex as
+  the MCP headers helper; keep it out of `bin/` so the agent can't run it. Choose a saved
   key only through `selectApiKey`, which never falls back to another
   organization's key.
 - **Never handle an app's secret values in the conversation either.** `jotsu-secret`
@@ -70,6 +75,20 @@ Hooks go in the standard Claude Code plugin location, `plugins/jotsu/hooks/`. No
   executable (`chmod +x`) with a `#!/usr/bin/env node` shebang.
 - **Resolve paths from the module, not the cwd.** Use
   `fileURLToPath(import.meta.url)`. The CLI runs from inside app repositories.
+
+## Supporting Claude Code and Codex
+
+- The skills, `bin/`, `lib/`, schemas and marketplace are shared. Don't fork a skill per tool: put what
+  only Codex needs in `reference/codex.md`, and what only the Claude desktop app needs in
+  `reference/claude-desktop.md` or `reference/sessions.md`.
+- In skills, name plugin files relative to the skill's folder (`../../reference/docs.md`). Codex doesn't
+  expand `${CLAUDE_PLUGIN_ROOT}`; only `agents/*.md` and `.mcp.json`, which only Claude Code loads, use it.
+- Codex doesn't put `bin/` on the PATH. `reference/codex.md` lists the commands; add a new one there.
+- Codex runs the MCP headers helper through a shell in the session's folder with a stripped environment
+  (`HOME` and `PATH`, but no `CODEX_HOME` or `JOTSU_*`) and gives it no plugin path. So
+  `.codex-plugin/mcp.json` spells out the install path, including the marketplace's name and the version.
+- Text for the person says "the AI", or names the tool with `agentName()`, never "Claude" outright.
+- Codex doesn't run plugin agents, so the goal and build loops are Claude Code only for now.
 
 ## Changing the plan schemas
 
@@ -106,9 +125,10 @@ Run `npm run validate` (`claude plugin validate .`) after changing
 ## Versioning
 
 - `plugins/jotsu/.claude-plugin/plugin.json` holds the plugin's version
-  (semver). Bump it in any change users should receive.
+  (semver). Bump it in any change users should receive, together with the version in
+  `.codex-plugin/plugin.json` and in the path in `.codex-plugin/mcp.json` (`npm test` checks they agree).
 - Keep the plugin `description` and `displayName` ("Jotsu") the same in
-  `plugin.json` and `marketplace.json`. `name` stays lowercase `jotsu`: it is
+  both `plugin.json` files and `marketplace.json`. `name` stays lowercase `jotsu`: it is
   the install ID and the skills' prefix (`jotsu:create-app`). The marketplace's
   `name` is `Jotsu` (it has no display name); renaming it again breaks
   existing installs, which then have to add the marketplace again.

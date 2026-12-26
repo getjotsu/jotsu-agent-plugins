@@ -5,11 +5,14 @@ description: Build the next goal of a Jotsu app's approved roadmap, task by task
 
 # Goal loop: deliver one goal
 
+In Codex, read `../../reference/codex.md` before anything else here. Paths starting with `../../` are
+relative to this skill's folder, not the app's.
+
 You hold this loop in the main conversation. Builders and the reviewer are subagents with fresh
 context; give them what they need, not this conversation.
 
-Read `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md` first. Name and file this session as
-`${CLAUDE_PLUGIN_ROOT}/reference/sessions.md` describes. Work in the app's folder, on a clean Git
+Read `../../reference/local-mode.md` first. Name and file this session as
+`../../reference/sessions.md` describes. Work in the app's folder, on a clean Git
 working tree (commit or set aside unrelated changes with the person first).
 
 ## 1. Select the goal
@@ -24,7 +27,7 @@ working tree (commit or set aside unrelated changes with the person first).
 ## 2. Plan the goal
 
 Write `artifacts/plan/goals/<nn>-<slug>.json` (schema:
-`${CLAUDE_PLUGIN_ROOT}/schemas/goal.schema.json`), for example `01-write-and-find-notes.json`:
+`../../schemas/goal.schema.json`), for example `01-write-and-find-notes.json`:
 
 - `title`, `outcome` and `status` match the roadmap.
 - `contract`: the product behavior this goal makes true, in a few sentences. When it adds lasting
@@ -43,7 +46,7 @@ Write `artifacts/plan/goals/<nn>-<slug>.json` (schema:
 
 Inspect the current source before deciding the approach; a small experiment is fine. When a task
 depends on how Jotsu behaves, read the page that covers it, listed in
-`${CLAUDE_PLUGIN_ROOT}/reference/docs.md`, and put what the builder needs from it in the task's
+`../../reference/docs.md`, and put what the builder needs from it in the task's
 `brief`, with the page's URL. Validate,
 show the person the scenarios and tasks briefly, and commit the plan (`Plan G1: <title>`).
 

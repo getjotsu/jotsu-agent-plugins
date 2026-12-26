@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
 import { hostname } from 'node:os';
+import { agentName } from './agent-name.mjs';
 import { slugFolder } from './jotsu-credentials.mjs';
 
 /** How long to wait for the person to approve in the browser. */
@@ -22,11 +23,12 @@ export function codeChallenge(verifier) {
 /** What to do when the browser sign-in can't finish: paste a key in the person's own terminal instead. */
 const PASTE_FALLBACK = 'use jotsu-login --paste in your own terminal to paste a key created under Settings → API keys';
 
-/** "Claude Code on <host>", the host cut to fit Jotsu's limit, so the person can tell their machines' keys apart. */
-export function clientName(host = hostname()) {
-    const prefix = 'Claude Code on ';
+/** "Claude Code on <host>" (or Codex, or Jotsu plugin), the host cut to fit Jotsu's limit, so the person can tell their machines' keys apart. */
+export function clientName(host = hostname(), environment = process.env) {
+    const agent = agentName(environment, 'Jotsu plugin');
+    const prefix = `${agent} on `;
     const short = host.split('.')[0].replace(/[^\w-]/g, '').slice(0, MAX_CLIENT_NAME_LENGTH - prefix.length).replace(/-+$/, '');
-    return short ? `${prefix}${short}` : 'Claude Code';
+    return short ? `${prefix}${short}` : agent;
 }
 
 /**
@@ -80,10 +82,10 @@ export async function browserLogin(jotsuUrl, { org, log = (line) => process.stdo
             return settle.reject(new Error(error === 'access_denied' ? 'The sign-in was cancelled in the browser; nothing was saved.' : `Jotsu refused the sign-in (${error}); nothing was saved.`));
         }
         exchange(jotsuUrl, url.searchParams.get('code') ?? '', verifier, redirectUri).then((signedIn) => {
-            answer(200, 'Signed in to Jotsu', `Signed in. Claude Code can now use ${escapeHtml(signedIn.organization.name || signedIn.organization.slug)}. You can close this tab.`);
+            answer(200, 'Signed in to Jotsu', `Signed in to ${escapeHtml(signedIn.organization.name || signedIn.organization.slug)}. You can close this tab and go back to ${agentName()}.`);
             settle.resolve(signedIn);
         }, (exchangeError) => {
-            answer(400, 'Sign-in failed', `${escapeHtml(exchangeError.message)} Close this tab and try again from Claude Code.`);
+            answer(400, 'Sign-in failed', `${escapeHtml(exchangeError.message)} Close this tab and try again from ${agentName()}.`);
             settle.reject(exchangeError);
         });
     });

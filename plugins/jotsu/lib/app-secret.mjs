@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { chmodSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
+import { agentName } from './agent-name.mjs';
 import { escapeHtml, openInBrowser } from './browser-login.mjs';
 import { normalizeJotsuUrl, readHiddenLine } from './jotsu-credentials.mjs';
 import { readEnvFile } from './review-session.mjs';
@@ -9,7 +10,8 @@ import { readEnvFile } from './review-session.mjs';
 /**
  * jotsu-secret: the person enters a secret's development and production values in a page served on 127.0.0.1 (or,
  * with --paste, hidden in their own terminal). The development value goes to the app's .dev.vars, the production
- * value to Jotsu as a secret. Neither is printed, logged or put in an error message, so Claude never sees them.
+ * value to Jotsu as a secret. Neither is printed, logged or put in an error message, so the coding agent never sees
+ * them.
  */
 
 /** A refusal or cancellation: nothing was saved, and the message says what to do (exit 1). */
@@ -204,7 +206,7 @@ function formPage({ name, appId, action, redeploysProduction, existing, problem 
         + `<input id="${id}" name="${id}" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">`;
     return page(`Set ${name}`, `<p class="note">What you enter here goes only to <code>jotsu-secret</code> on this computer. It writes the `
         + 'development value to the app\'s <code>.dev.vars</code> and sends the production value to Jotsu as a secret. '
-        + '<strong>The values are never sent to Claude.</strong></p>'
+        + '<strong>The values are never sent to the AI.</strong></p>'
         + `${problem ? `<p class="problem">${escapeHtml(problem)}</p>` : ''}`
         + `<form method="post" action="${action}">`
         + `${field('development', `Development value <small>(for this computer's dev server)</small>`)}`
@@ -273,7 +275,7 @@ export async function collectInBrowser({ name, appId, production, apply, log = (
                 settle.resolve(report);
             }, (error) => {
                 const message = error instanceof SecretRefused ? error.message : `jotsu-secret failed: ${error.message}`;
-                answer(error instanceof SecretRefused ? 409 : 500, page('Not saved', `<p class="problem">${escapeHtml(message)}</p><p>Close this tab and try again from Claude Code.</p>`));
+                answer(error instanceof SecretRefused ? 409 : 500, page('Not saved', `<p class="problem">${escapeHtml(message)}</p><p>Close this tab and try again from ${agentName()}.</p>`));
                 settle.reject(error);
             });
         });
@@ -284,7 +286,7 @@ export async function collectInBrowser({ name, appId, production, apply, log = (
         done = true;
         settle.reject(new SecretRefused(`No values arrived within ${Math.round(timeoutMs / 60_000)} minutes; nothing was saved. Run jotsu-secret again, or use jotsu-secret --paste in your own terminal.`));
     }, timeoutMs);
-    log(`Enter ${name}'s values in the page that opens in your browser. They go from that page to this command only, never to Claude. If it doesn't open, visit:\n  ${address}`);
+    log(`Enter ${name}'s values in the page that opens in your browser. They go from that page to this command only, never to the AI. If it doesn't open, visit:\n  ${address}`);
     openInBrowser(address, () => log('Couldn\'t open a browser on this machine. Open the address above in a browser here, or run jotsu-secret --paste in your own terminal.'));
     try { return await result; }
     finally { clearTimeout(timer); server.closeAllConnections?.(); server.close(); }
@@ -292,8 +294,8 @@ export async function collectInBrowser({ name, appId, production, apply, log = (
 
 /** --paste: the same questions, hidden, in the person's own terminal. */
 export async function collectInTerminal({ name, appId, production, stdin = process.stdin, stdout = process.stdout }) {
-    if (!stdin.isTTY) throw new SecretRefused('Run jotsu-secret --paste in your own terminal, so the values are typed there and never passed to Claude.');
-    stdout.write(`Setting ${name} for app ${appId}. What you type is hidden and never sent to Claude.\n`);
+    if (!stdin.isTTY) throw new SecretRefused('Run jotsu-secret --paste in your own terminal, so the values are typed there and never passed to the AI.');
+    stdout.write(`Setting ${name} for app ${appId}. What you type is hidden and never sent to the AI.\n`);
     const hidden = async (question) => { stdout.write(question); const value = await readHiddenLine(stdin); stdout.write('\n'); return value; };
     const development = await hidden('Development value (for .dev.vars): ');
     if (!development) throw new SecretRefused('No development value was entered; nothing was saved.');

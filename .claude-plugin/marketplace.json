@@ -3,13 +3,13 @@
   "owner": {
     "name": "Jotsu"
   },
-  "description": "Jotsu plugins for Claude Code.",
+  "description": "Jotsu plugins for Claude Code and Codex.",
   "plugins": [
     {
       "name": "jotsu",
       "displayName": "Jotsu",
       "source": "./plugins/jotsu",
-      "description": "Build, run and deploy Jotsu applications with Claude Code."
+      "description": "Build, run and deploy Jotsu applications."
     }
   ]
 }

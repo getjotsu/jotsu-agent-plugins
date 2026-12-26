@@ -1,9 +1,12 @@
 ---
 name: manage-app
-description: Look after a person's Jotsu apps from Claude Code. Use to list their apps, read, add, change or remove an app's environment variables, set a secret by opening a local form ("set DUFFEL_API_KEY", "add my Stripe key", any name like *_API_KEY, *_TOKEN, *_SECRET or *_PASSWORD), check an app's deployment, give a deployed app a custom domain (my own domain, point my domain at the app, a CNAME, use example.com for my app), or delete an app.
+description: Look after a person's Jotsu apps. Use to list their apps, read, add, change or remove an app's environment variables, set a secret by opening a local form ("set DUFFEL_API_KEY", "add my Stripe key", any name like *_API_KEY, *_TOKEN, *_SECRET or *_PASSWORD), check an app's deployment, give a deployed app a custom domain (my own domain, point my domain at the app, a CNAME, use example.com for my app), or delete an app.
 ---
 
 # Manage Jotsu apps
+
+In Codex, read `../../reference/codex.md` before anything else here. Paths starting with `../../` are
+relative to this skill's folder, not the app's.
 
 The plugin's `jotsu` MCP server is Jotsu's control-plane interface. It signs in with the person's
 saved organization API key, for the site `JOTSU_URL` names (`https://jotsu.com` unless set). With
@@ -21,7 +24,7 @@ appear after that. Jotsu signs in with the saved key, not OAuth: don't use a `jo
 tool. Local Jotsu is reached by starting Claude Code with `JOTSU_URL=http://localhost:5959`.
 
 For a question about Jotsu these steps don't answer (pricing, balance, what the platform supports),
-read the page that covers it, listed in `${CLAUDE_PLUGIN_ROOT}/reference/docs.md`.
+read the page that covers it, listed in `../../reference/docs.md`.
 
 ## Find the app
 
@@ -61,7 +64,7 @@ design (such as an MCP server): set it, then mention that in a sentence.
    folder you are in; ask only when you aren't in an app's folder.
 2. Before running it, tell the person, in these words or close to them: "A page will open in your
    browser where you enter the development value and the production value. What you type there goes
-   straight to `.dev.vars` on this computer and to Jotsu. It is never sent to Claude, so please don't
+   straight to `.dev.vars` on this computer and to Jotsu. It is never sent to the AI, so please don't
    paste it here."
 3. In the app's folder, run `jotsu-secret <NAME>` (add `--url <site>` with `JOTSU_URL` from
    `wrangler.jsonc` when it isn't `https://jotsu.com`, and `--org <slug>` when asked). Run it in the

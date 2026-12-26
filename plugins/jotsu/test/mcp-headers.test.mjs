@@ -22,7 +22,7 @@ async function saveKey(config, url, key, org = 'acme') {
     try { saveApiKey(url, org, key); } finally { process.env.XDG_CONFIG_HOME = previous; }
 }
 
-test('the headers helper sends the saved key for the site Claude Code dials, and only on stdout', async (t) => {
+test('the headers helper sends the saved key for the site it is dialed for, and only on stdout', async (t) => {
     const config = mkdtempSync(join(tmpdir(), 'jotsu-mcp-'));
     t.after(() => rmSync(config, { force: true, recursive: true }));
     await saveKey(config, 'https://jotsu.com', 'production-key');

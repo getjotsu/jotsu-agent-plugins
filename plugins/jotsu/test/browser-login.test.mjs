@@ -76,7 +76,7 @@ await import('node:fs').then(({ writeFileSync }) => writeFileSync(${JSON.stringi
     const config = join(root, 'config');
     const url = `http://127.0.0.1:${server.address().port}`;
     const run = (args, env = {}) => promisify(execFile)(process.execPath, [LOGIN, '--url', url, ...args], {
-        env: { ...process.env, BROWSER: browser, JOTSU_API_KEY: '', JOTSU_ORG: '', XDG_CONFIG_HOME: config, ...env },
+        env: { ...process.env, BROWSER: browser, CLAUDECODE: '1', JOTSU_API_KEY: '', JOTSU_ORG: '', XDG_CONFIG_HOME: config, ...env },
     }).then(({ stdout, stderr }) => ({ code: 0, output: stdout + stderr }), (error) => ({ code: error.code, output: error.stdout + error.stderr }));
     const saved = () => JSON.parse(readFileSync(join(config, 'jotsu', 'credentials.json'), 'utf8'));
     // The browser runs apart from jotsu-login and may finish just after it: wait for what it saw.
@@ -211,10 +211,13 @@ test('the code challenge matches RFC 7636\'s S256 test vector', async () => {
     assert.equal(codeChallenge('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk'), 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM');
 });
 
-test('the key is named after the host, within Jotsu\'s 53 characters', async () => {
+test('the key is named after the agent and the host, within Jotsu\'s 53 characters', async () => {
     const { clientName } = await import('../lib/browser-login.mjs');
     const long = 'build-agent-with-a-hostname-far-longer-than-anyone-would-pick';
-    assert.deepEqual([clientName('matts-mbp.local'), clientName(long), clientName('...')],
+    const claude = { CLAUDECODE: '1' };
+    assert.deepEqual([clientName('matts-mbp.local', claude), clientName(long, claude), clientName('...', claude)],
         ['Claude Code on matts-mbp', `Claude Code on ${long.slice(0, 38)}`, 'Claude Code']);
-    assert.equal(clientName(long).length, 53);
+    assert.equal(clientName(long, claude).length, 53);
+    assert.deepEqual([clientName('matts-mbp', { CODEX_THREAD_ID: 'thread' }), clientName('matts-mbp', {})],
+        ['Codex on matts-mbp', 'Jotsu plugin on matts-mbp']);
 });

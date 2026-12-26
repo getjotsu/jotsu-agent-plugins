@@ -1,0 +1,9 @@
+{
+    "mcpServers": {
+        "jotsu": {
+            "type": "http",
+            "url": "https://jotsu.com/mcp",
+            "http_headers_helper": "\"$HOME/.codex/plugins/cache/Jotsu/jotsu/0.13.0/scripts/jotsu-mcp-headers\""
+        }
+    }
+}

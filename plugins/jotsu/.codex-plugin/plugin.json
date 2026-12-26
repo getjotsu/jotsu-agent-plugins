@@ -1,0 +1,32 @@
+{
+  "name": "jotsu",
+  "version": "0.13.0",
+  "description": "Build, run and deploy Jotsu applications.",
+  "author": {
+    "name": "Jotsu",
+    "url": "https://jotsu.com"
+  },
+  "homepage": "https://jotsu.com",
+  "repository": "https://github.com/getjotsu/jotsu-agent-plugins",
+  "license": "MIT",
+  "skills": "./skills/",
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "interface": {
+    "displayName": "Jotsu",
+    "shortDescription": "Build and deploy Jotsu apps",
+    "longDescription": "Create a Jotsu app from a template, run it on your computer, plan what it should do, manage its settings and secrets, and deploy it to Jotsu.",
+    "developerName": "Jotsu",
+    "category": "Developer Tools",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "websiteURL": "https://jotsu.com",
+    "privacyPolicyURL": "https://jotsu.com/privacy",
+    "termsOfServiceURL": "https://jotsu.com/terms",
+    "defaultPrompt": [
+      "Create a new Jotsu app and run it here",
+      "List my Jotsu apps",
+      "Deploy this app to Jotsu"
+    ],
+    "composerIcon": "./assets/icon-square.svg",
+    "logo": "./assets/icon-square.svg"
+  }
+}

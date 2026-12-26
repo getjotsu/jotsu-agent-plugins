@@ -5,10 +5,13 @@ description: Deploy a Jotsu app from its local repository to Jotsu. Use when the
 
 # Deploy a Jotsu app
 
+In Codex, read `../../reference/codex.md` before anything else here. Paths starting with `../../` are
+relative to this skill's folder, not the app's.
+
 A deploy publishes the app's current build as its live production version on Jotsu. Ask the
 person before each deploy unless they just asked for it. Never print the API key or `.env`.
 
-Name and file this session as `${CLAUDE_PLUGIN_ROOT}/reference/sessions.md` describes.
+Name and file this session as `../../reference/sessions.md` describes.
 
 ## 1. Check the app is ready
 
@@ -19,7 +22,7 @@ In the app folder:
 - `npm run typecheck` and `npm test` pass. Fix failures before deploying.
 - The app's site is `JOTSU_URL` in `wrangler.jsonc`'s `vars`. Always pass it to the deploy as
   `--url <site>`; without it the deploy uses the session's `JOTSU_URL`.
-- `npm test` needs the app's dev server running; see `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md`.
+- `npm test` needs the app's dev server running; see `../../reference/local-mode.md`.
 
 ## 2. Deploy
 
@@ -35,7 +38,7 @@ with the app's `appUrl`. If it fails, read its output: a refused key means the k
 `.env` is no longer valid, so the person saves a new one with `jotsu-login` and replaces
 `JOTSU_API_KEY` in `.env` themselves; a payment or entitlement message means the person has to act
 in Jotsu's billing; anything else is the app's to fix. Jotsu's guide to failed deployments is the
-deploy page listed in `${CLAUDE_PLUGIN_ROOT}/reference/docs.md`.
+deploy page listed in `../../reference/docs.md`.
 
 ## 3. Check and report
 

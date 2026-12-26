@@ -89,7 +89,7 @@ test('the browser form writes the development value to .dev.vars and saves the p
     const result = await f.run(['stripe_secret_key'], [{ action: 'save', development: DEV, production_choice: 'different', production: PROD }]);
     assert.equal(result.code, 0, result.output);
     assertNoValues(result.output);
-    assert.match(result.output, /Enter STRIPE_SECRET_KEY's values in the page that opens in your browser\. They go from that page to this command only, never to Claude\./);
+    assert.match(result.output, /Enter STRIPE_SECRET_KEY's values in the page that opens in your browser\. They go from that page to this command only, never to the AI\./);
     assert.match(result.output, /STRIPE_SECRET_KEY: saved as a secret in Jotsu for app app-1; the deployed app picks it up at its next deploy\./);
     assert.match(result.output, /STRIPE_SECRET_KEY: added in \.dev\.vars\./);
     assert.deepEqual(f.site.puts, [{ name: 'STRIPE_SECRET_KEY', value: PROD, isSecret: true, expectedVersion: 3 }]);
@@ -99,7 +99,7 @@ test('the browser form writes the development value to .dev.vars and saves the p
     const seen = await f.browsed();
     assert.equal(seen.wrongPath, 404);
     assert.equal(seen.crossSite, 403, 'a post from another site is refused');
-    assert.match(seen.form, /The values are never sent to Claude\./);
+    assert.match(seen.form, /The values are never sent to the AI\./);
     assert.equal(seen.referrerPolicy, 'same-origin', 'no-referrer would make browsers post the form with Origin: null');
     assert.match(seen.form, /type="password"/);
     assert.equal(seen.pages[0].status, 200);
@@ -227,7 +227,7 @@ test('--paste asks for both values, hidden, and the production choice', async ()
     const production = { existing: true, redeploysProduction: false };
     const different = terminal([DEV, 'd', PROD]);
     assert.deepEqual(await collectInTerminal({ name: 'API_TOKEN', appId: 'app-1', production, ...different }), { development: DEV, production: PROD });
-    assert.match(different.written(), /What you type is hidden and never sent to Claude\./);
+    assert.match(different.written(), /What you type is hidden and never sent to the AI\./);
     assert.match(different.written(), /Production \(replaces the secret Jotsu has\): \[d\]ifferent value/);
     assertNoValues(different.written());
 
