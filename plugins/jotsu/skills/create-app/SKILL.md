@@ -179,7 +179,7 @@ Work on the app happens in its own folder, so make this session the app's:
   using full paths until then.
 - **If you can rename this session and file it in the sidebar's sections**, name it after the
   app's title (the one given to `--title`, or for `--app` the app's name in Jotsu) and file it
-  under the organization's section, as `${CLAUDE_PLUGIN_ROOT}/reference/sessions.md` describes.
+  in the app's section, `<organization name> / <app title>`, as `${CLAUDE_PLUGIN_ROOT}/reference/sessions.md` describes.
   The organization is the one step 3's `jotsu-login --check` named.
 - **Otherwise**, tell the person to open the folder in Claude Code (`cd <folder> && claude` in a
   terminal) to keep working on the app there.

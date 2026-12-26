@@ -79,8 +79,8 @@ the bindings) are refused. Asking Claude to "set DUFFEL_API_KEY" opens the form.
 open while the plugin was updated keeps the old skills: start a new one after updating.
 
 In the Claude desktop app, the skills name each session after its app (`Customer App`, then
-`Customer App / Plan the roadmap` and so on) and file it in a sidebar section named after the app's
-organization.
+`Customer App / Plan the roadmap` and so on) and file it in the app's sidebar section,
+`Acme Inc / Customer App`. A section you rename keeps being used.
 
 ## Layout
 

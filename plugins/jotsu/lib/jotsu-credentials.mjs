@@ -145,7 +145,7 @@ export async function checkLogin(jotsuUrl, options = {}) {
     const { valid, organization } = await verifyApiKey(jotsuUrl, selected.apiKey);
     const org = selected.org || slugFolder(organization?.slug);
     if (!valid) return { ok: false, message: `${jotsuUrl} no longer accepts the saved API key${org ? ` for ${org}` : ''}. Sign in through the browser with:\n  ${loginCommand(jotsuUrl)}` };
-    // "Acme Inc (acme)": the name titles the organization's sidebar section, the slug its folder.
+    // "Acme Inc (acme)": the name starts its apps' sidebar sections, the slug its folder.
     const name = typeof organization?.name === 'string' ? organization.name.trim() : '';
     const label = org && name && name !== org ? `${name} (${org})` : org || name;
     return { ok: true, message: `A valid Jotsu API key${label ? ` for the organization ${label}` : ''} is saved for ${jotsuUrl}.` };
