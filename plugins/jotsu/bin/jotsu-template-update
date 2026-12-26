@@ -1,0 +1,17 @@
+#!/usr/bin/env node
+// Prepares an update of the Jotsu app in this folder to the latest version of its template: downloads the template,
+// gives it the app's name and bindings, and records it as a commit to merge. Prints what changes and what conflicts.
+// It doesn't touch the app's branch or files, and never prints the API key.
+// Usage: jotsu-template-update [--base <commit>] [--org <slug>] [--url <jotsu-url>]
+// --base names the commit holding the template version the app has now, when it is neither the last update made with
+// this command nor the app's first commit.
+// Exit codes: 0 prepared or already up to date, 1 the app isn't ready to update, 2 the command itself failed.
+import('../lib/template-update.mjs').then(async ({ describeUpdate, prepareUpdate }) => {
+    const { parseArgs } = await import('node:util');
+    const { values } = parseArgs({ args: process.argv.slice(2), options: { base: { type: 'string' }, org: { type: 'string' }, url: { type: 'string' } } });
+    process.stdout.write(`${describeUpdate(await prepareUpdate(process.cwd(), values))}\n`);
+}).catch(async (error) => {
+    const { UpdateRefused } = await import('../lib/template-update.mjs');
+    process.stderr.write(`jotsu-template-update: ${error.message}\n`);
+    process.exitCode = error instanceof UpdateRefused ? 1 : 2;
+});

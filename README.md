@@ -54,6 +54,18 @@ depends on how the platform behaves. `plugins/jotsu/reference/docs.md` lists whi
 update it when docs pages are added, moved or removed. The app's own `AGENTS.md` still decides how
 its code is written.
 
+## Updating an app from its template
+
+An app starts as a copy of a Jotsu template. Asking Claude to "pull in the latest template changes" runs the
+`update-app` skill, which merges what the template has gained since, keeps the app's own changes, and leaves the result
+on a `template-update` branch to try before accepting.
+
+`jotsu-template-update`, run in the app's folder, does the preparation. It downloads the latest template, gives it the
+app's name and bindings, and records it as a commit whose parent is the template version the app has now: the last
+update, or the app's first commit. It prints the changed files, conflicts and migrations, and touches neither the
+branch nor the files. `--base <commit>` names the starting version when it is another commit. Merge updates without
+squashing or rebasing, so the next one can find them. It needs `git` 2.38 or newer and `unzip`.
+
 ## Secrets
 
 `jotsu-secret <NAME>`, run in an app's folder, sets a secret (an API key, token or password) without

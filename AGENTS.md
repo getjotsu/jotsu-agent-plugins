@@ -26,13 +26,15 @@ plugins/jotsu/
     jotsu-review-session              mint a local test-user session for the builder and reviewer
     jotsu-secret                      set a secret's dev value in .dev.vars and its production value in Jotsu,
                                       entered in a local browser form, or with --paste (hidden)
+    jotsu-template-update             prepare the latest version of an app's template as a commit to merge
   lib/                              the logic behind each CLI (plan-validate, json-schema, create-app
                                     (runs `jotsu clone`), jotsu-credentials, browser-login, review-session,
-                                    app-secret, mcp-headers)
+                                    app-secret, template-update, mcp-headers)
   scripts/jotsu-mcp-headers         Claude Code's headersHelper for .mcp.json; off the agent's PATH
   schemas/roadmap.schema.json       Schema for artifacts/plan/roadmap.json
   schemas/goal.schema.json          Schema for artifacts/plan/goals/<nn>-<slug>.json
-  skills/                           create-app, product-loop, goal-loop, build-loop, manage-app, deploy
+  skills/                           create-app, product-loop, goal-loop, build-loop, manage-app, update-app,
+                                    deploy
   .mcp.json                         Jotsu's MCP interface at ${JOTSU_URL:-https://jotsu.com}/mcp
   agents/                           builder, reviewer
   reference/local-mode.md           how local work differs from the templates' hosted rules
@@ -70,6 +72,14 @@ Hooks go in the standard Claude Code plugin location, `plugins/jotsu/hooks/`. No
   executable (`chmod +x`) with a `#!/usr/bin/env node` shebang.
 - **Resolve paths from the module, not the cwd.** Use
   `fileURLToPath(import.meta.url)`. The CLI runs from inside app repositories.
+
+## Template updates
+
+- `lib/template-update.mjs` must change a downloaded template exactly as `jotsu clone` does (`@jotsu/cli`'s
+  `updateWranglerBindings` and `setAppName`). A difference shows up in every app as a template change or a false
+  conflict, so change both together.
+- Template commits are found again by their subject and `Jotsu-Template-Archive` trailer. Keep both readable by later
+  versions.
 
 ## Changing the plan schemas
 

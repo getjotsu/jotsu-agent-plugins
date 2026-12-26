@@ -72,7 +72,8 @@ The reviewer returns `passed`, specific gaps, or `blocked`.
 - **Blocked:** clear the cause the reviewer names (start the server, or ask the person for the setup
   step), then review again. Never change the app to get around a setup problem.
   If the cause is in the app's template (the reviewer says a template update fixes it), the app
-  can't clear it itself: go on to step 5 and tell the person which check stayed unverified and why.
+  can't clear it itself: go on to step 5, tell the person which check stayed unverified and why, and
+  offer to update the app from its template (the `jotsu:update-app` skill).
 
 ## 5. Ask for acceptance
 
