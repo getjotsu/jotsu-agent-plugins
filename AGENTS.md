@@ -23,18 +23,19 @@ plugins/jotsu/
     jotsu-plan-validate               check an app's loop state
     jotsu-login                       save a Jotsu API key per organization: approved in the browser, or --paste (hidden)
     jotsu-create-app                  create an app in Jotsu and set up its local repository
+    jotsu-import-app                  clone an existing app's Git repository and connect it to its Jotsu app
     jotsu-review-session              mint a local test-user session for the builder and reviewer
     jotsu-secret                      set a secret's dev value in .dev.vars and its production value in Jotsu,
                                       entered in a local browser form, or with --paste (hidden)
     jotsu-template-update             prepare the latest version of an app's template as a commit to merge
   lib/                              the logic behind each CLI (plan-validate, json-schema, create-app
-                                    (runs `jotsu clone`), jotsu-credentials, browser-login, review-session,
+                                    (runs `jotsu clone`), import-app, jotsu-credentials, browser-login, review-session,
                                     app-secret, template-update, mcp-headers)
   scripts/jotsu-mcp-headers         Claude Code's headersHelper for .mcp.json; off the agent's PATH
   schemas/roadmap.schema.json       Schema for artifacts/plan/roadmap.json
   schemas/goal.schema.json          Schema for artifacts/plan/goals/<nn>-<slug>.json
-  skills/                           create-app, product-loop, goal-loop, build-loop, manage-app, update-app,
-                                    deploy
+  skills/                           create-app, import-app, product-loop, goal-loop, build-loop, manage-app,
+                                    update-app, deploy
   .mcp.json                         Jotsu's MCP interface at ${JOTSU_URL:-https://jotsu.com}/mcp
   agents/                           builder, reviewer
   reference/local-mode.md           how local work differs from the templates' hosted rules
@@ -61,6 +62,10 @@ Hooks go in the standard Claude Code plugin location, `plugins/jotsu/hooks/`. No
   `.dev.vars` and Jotsu itself, and prints only names. Skills send secrets through
   it, never through `set_environment_variable`; keep values out of its output,
   pages' error text and exceptions.
+- **Imported repositories are not trusted with the key until checked.** `import-app` sends the key only
+  to the site the person named, never one the repository names, and refuses a repository that tracks
+  `.env` or `.dev.vars`. It writes the same local files as `jotsu clone` (`writeLocalEnvironment` in
+  `@jotsu/cli`); keep the two in step.
 - **No runtime dependencies.** The plugin runs on users' machines with only
   Node. Use only `node:` built-ins; don't add packages to `package.json` or
   vendor libraries. That's why `json-schema.mjs` exists.

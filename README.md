@@ -54,6 +54,20 @@ depends on how the platform behaves. `plugins/jotsu/reference/docs.md` lists whi
 update it when docs pages are added, moved or removed. The app's own `AGENTS.md` still decides how
 its code is written.
 
+## Importing an existing app
+
+Asking Claude to "import our app from GitHub" runs the `import-app` skill, for an app a teammate built or one of your
+own on a new computer. You need access to the repository on GitHub, and membership of the Jotsu organization that owns
+the app; one doesn't give you the other.
+
+`jotsu-import-app <owner/name or address>` does the work. It clones the repository with the access your machine already
+has (`gh` when signed in, else git's own), finds the app from the `APP_ID` in its `wrangler.jsonc`, and checks that your
+Jotsu key's organization owns it. Then it writes `.env` and `.dev.vars` with your own key, installs, creates an empty
+local database, type-checks and builds. It changes no committed file and nothing in Jotsu, and lists the names of
+secrets to set again for local use. `--branch`, `--dir`, `--org` and `--url` choose the branch, folder, organization and
+Jotsu site. It refuses a repository that has `.env` or `.dev.vars` committed, or that isn't a Jotsu app. Import only
+repositories you trust: their code runs on your machine with your key.
+
 ## Updating an app from its template
 
 An app starts as a copy of a Jotsu template. Asking Claude to "pull in the latest template changes" runs the

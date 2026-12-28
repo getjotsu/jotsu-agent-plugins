@@ -95,7 +95,10 @@ repository):
 jotsu-create-app --title "<name>" --template <template> [--org <slug>] [--url <site>] [--dir <folder>]
 ```
 
-If the app already exists in Jotsu (for example made with the `jotsu` MCP tool `create_app`), set
+If the app's code is already in a Git repository, such as a teammate's on GitHub, use the
+`jotsu:import-app` skill instead: the command below starts from a fresh template.
+
+If the app already exists in Jotsu but has no code yet (for example made with the `jotsu` MCP tool `create_app`), set
 it up with `jotsu-create-app --app <id> [--org <slug>] [--url <site>]` instead; don't create it again.
 
 On success it prints `App ID: <id>` and `Folder: <full path>`, the app's local repository.
