@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { parseJsonc } from '../lib/template-update.mjs';
 
-const BIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'jotsu-template-update');
+const BIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'cli', 'jotsu-template-update');
 const KEY = 'jotsu_test_key_123';
 const LINES = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 const page = (changes = {}) => `${LINES.map((line) => changes[line] ?? line).join('\n')}\n`;

@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const BIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'jotsu-plan-validate');
+const BIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'cli', 'jotsu-plan-validate');
 
 const task = (id, overrides = {}) => ({
     id, title: `Task ${id}`, status: 'ready', dependencies: [], checks: ['npm run typecheck'],

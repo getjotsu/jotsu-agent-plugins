@@ -8,6 +8,9 @@ description: Build one task of a Jotsu app's current goal with a builder subagen
 Read `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md` first. Name and file this session as
 `${CLAUDE_PLUGIN_ROOT}/reference/sessions.md` describes.
 
+The plugin's `jotsu-*` commands aren't on the PATH. Wherever one is named here or in the plugin's
+reference files, run it as `node "${CLAUDE_PLUGIN_ROOT}/cli/<command>"` with its arguments.
+
 1. **Start.** In the goal file, set the task's `status` to `active` and `currentTaskId` to its id.
    Its dependencies must be `complete`. Run `jotsu-plan-validate`. Make sure the dev server
    responds.

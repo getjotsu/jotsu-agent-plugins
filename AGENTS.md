@@ -19,7 +19,7 @@ plugins/jotsu/
   .claude-plugin/plugin.json        Plugin manifest (name, displayName, version, description, icon, license,
                                     privacy and terms URLs; the plugin directory requires the license)
   assets/icon.svg                   Jotsu's logo, the manifest's icon (read only by Anthropic's plugin directory)
-  bin/                              CLIs on Claude Code's PATH (not the person's terminal) while the plugin is enabled:
+  cli/                              CLIs the skills run by full path (never a top-level bin/, see Hard rules):
     jotsu-plan-validate               check an app's loop state
     jotsu-login                       save a Jotsu API key per organization: approved in the browser, or --paste (hidden)
     jotsu-create-app                  create an app in Jotsu and set up its local repository
@@ -31,7 +31,7 @@ plugins/jotsu/
   lib/                              the logic behind each CLI (plan-validate, json-schema, create-app
                                     (runs `jotsu clone`), import-app, jotsu-credentials, browser-login, review-session,
                                     app-secret, template-update, mcp-headers)
-  scripts/jotsu-mcp-headers         Claude Code's headersHelper for .mcp.json; off the agent's PATH
+  scripts/jotsu-mcp-headers         Claude Code's headersHelper for .mcp.json; skills never run it
   schemas/roadmap.schema.json       Schema for artifacts/plan/roadmap.json
   schemas/goal.schema.json          Schema for artifacts/plan/goals/<nn>-<slug>.json
   skills/                           create-app, import-app, product-loop, goal-loop, build-loop, manage-app,
@@ -54,7 +54,7 @@ Hooks go in the standard Claude Code plugin location, `plugins/jotsu/hooks/`. No
   never printed), or with `--paste` from the person's own terminal. Other CLIs
   read the saved file or `JOTSU_API_KEY` and never print it. The one exception is
   `scripts/jotsu-mcp-headers`, which writes the key to Claude Code as the MCP
-  headersHelper; keep it out of `bin/` so the agent can't run it. Choose a saved
+  headersHelper; keep it out of `cli/`, and never have a skill run it. Choose a saved
   key only through `selectApiKey`, which never falls back to another
   organization's key.
 - **Never handle an app's secret values in the conversation either.** `jotsu-secret`
@@ -71,8 +71,13 @@ Hooks go in the standard Claude Code plugin location, `plugins/jotsu/hooks/`. No
   vendor libraries. That's why `json-schema.mjs` exists.
 - **ES modules, no build step.** Write plain `.mjs` that Node runs as is. No
   TypeScript, bundlers or transpilers.
+- **No top-level `bin/` in the plugin.** claude.ai and the desktop app's **Add marketplace** refuse a
+  plugin that has one, saying only "1 plugin failed validation"; `claude plugin validate` doesn't
+  catch it (`test/packaging.test.mjs` does). Commands live in `cli/`, on no PATH, so every skill and
+  agent says to run them as `node "${CLAUDE_PLUGIN_ROOT}/cli/<command>"`. Claude Code fills that
+  variable in only in skills and agents, not in `reference/` files.
 - **The CLI stays a thin wrapper.** Put logic in `lib/` so it can be tested.
-  `bin/` scripts parse arguments, call into `lib/`, print the result and set
+  `cli/` scripts parse arguments, call into `lib/`, print the result and set
   the exit code (0 valid, 1 invalid, 2 the tool itself failed). Keep them
   executable (`chmod +x`) with a `#!/usr/bin/env node` shebang.
 - **Resolve paths from the module, not the cwd.** Use

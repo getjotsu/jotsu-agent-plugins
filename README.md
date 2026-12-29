@@ -111,8 +111,8 @@ An app's roadmap and goals live in its own repository as typed JSON:
 - `artifacts/plan/goals/<nn>-<slug>.json`: one goal's contract summary,
   acceptance scenarios and tasks ([schema](plugins/jotsu/schemas/goal.schema.json)).
 
-`jotsu-plan-validate [app-directory]` (in the plugin's `bin/`, on Claude Code's
-path while the plugin is enabled) checks both against their schemas and the
+`jotsu-plan-validate [app-directory]` (in the plugin's `cli/`, like the other
+`jotsu-*` commands Claude runs) checks both against their schemas and the
 rules across them: at most one active goal and a current goal that has started, task and scenario ids owned by their goal,
 dependencies that exist and form no cycle, and statuses that agree. It needs
 only Node.

@@ -9,6 +9,9 @@ This clones the app's repository, connects the clone to the app in the person's 
 and runs it at `http://localhost:5173`. The app keeps its code, history, Jotsu app and live version.
 For a new app, use the `jotsu:create-app` skill instead.
 
+The plugin's `jotsu-*` commands aren't on the PATH. Wherever one is named here or in the plugin's
+reference files, run it as `node "${CLAUDE_PLUGIN_ROOT}/cli/<command>"` with its arguments.
+
 The person needs two separate kinds of access: to the repository (their GitHub account), and to the
 app in Jotsu (membership of the organization that owns it). Never ask them to paste an API key or a
 GitHub token into the conversation, and never print, read or commit `.env` or `.dev.vars`.
@@ -38,7 +41,7 @@ From the folder that holds the person's Jotsu apps, such as `~/Projects` (not in
 repository), run this as a background command, since it installs and builds the app:
 
 ```bash
-jotsu-import-app <owner/name or address> [--branch <name>] [--org <slug>] [--url <site>] [--dir <folder>]
+node "${CLAUDE_PLUGIN_ROOT}/cli/jotsu-import-app" <owner/name or address> [--branch <name>] [--org <slug>] [--url <site>] [--dir <folder>]
 ```
 
 It clones with the access this machine already has (`gh` when signed in, else git's own). It checks

@@ -10,6 +10,9 @@ template since into the app, on a branch, and leaves the person's own changes in
 from an example such as `customer-crm` gets base-template changes through that example's own latest
 version.
 
+The plugin's `jotsu-*` commands aren't on the PATH. Wherever one is named here or in the plugin's
+reference files, run it as `node "${CLAUDE_PLUGIN_ROOT}/cli/<command>"` with its arguments.
+
 Read `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md` first, and name and file this session as
 `${CLAUDE_PLUGIN_ROOT}/reference/sessions.md` describes. Never print the API key, `.env` or `.dev.vars`.
 
@@ -18,7 +21,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md` first, and name and file th
 In the app folder, on the branch the person works on (usually `main`), run:
 
 ```bash
-jotsu-template-update [--org <slug>]
+node "${CLAUDE_PLUGIN_ROOT}/cli/jotsu-template-update" [--org <slug>]
 ```
 
 It downloads the latest template, gives it the app's name and bindings, and records it as a commit

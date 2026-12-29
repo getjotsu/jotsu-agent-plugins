@@ -10,7 +10,7 @@ import { promisify } from 'node:util';
 import { parseRepository } from '../lib/import-app.mjs';
 import { readEnvFile } from '../lib/review-session.mjs';
 
-const BIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'jotsu-import-app');
+const BIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'cli', 'jotsu-import-app');
 const KEY = 'jotsu_test_key_123';
 const SECRET_VALUE = 'never-shown-value';
 

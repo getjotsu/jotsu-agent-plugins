@@ -8,6 +8,9 @@ description: Deploy a Jotsu app from its local repository to Jotsu. Use when the
 A deploy publishes the app's current build as its live production version on Jotsu. Ask the
 person before each deploy unless they just asked for it. Never print the API key or `.env`.
 
+The plugin's `jotsu-*` commands aren't on the PATH. Wherever one is named here or in the plugin's
+reference files, run it as `node "${CLAUDE_PLUGIN_ROOT}/cli/<command>"` with its arguments.
+
 Name and file this session as `${CLAUDE_PLUGIN_ROOT}/reference/sessions.md` describes.
 
 ## 1. Check the app is ready

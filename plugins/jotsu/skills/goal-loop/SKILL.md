@@ -8,6 +8,9 @@ description: Build the next goal of a Jotsu app's approved roadmap, task by task
 You hold this loop in the main conversation. Builders and the reviewer are subagents with fresh
 context; give them what they need, not this conversation.
 
+The plugin's `jotsu-*` commands aren't on the PATH. Wherever one is named here or in the plugin's
+reference files, run it as `node "${CLAUDE_PLUGIN_ROOT}/cli/<command>"` with its arguments.
+
 Read `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md` first. Name and file this session as
 `${CLAUDE_PLUGIN_ROOT}/reference/sessions.md` describes. Work in the app's folder, on a clean Git
 working tree (commit or set aside unrelated changes with the person first).

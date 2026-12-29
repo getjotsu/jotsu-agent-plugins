@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url';
 
 export const DEFAULT_JOTSU_URL = 'https://jotsu.com';
 
-/** The absolute path of a plugin CLI, runnable from anywhere (plugin bin/ is on Claude Code's PATH only, not the person's terminal). */
+/** The absolute path of a plugin CLI, runnable from anywhere (the plugin's cli/ is on no PATH). */
 export function pluginBin(name) {
-    return join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', name);
+    return join(dirname(fileURLToPath(import.meta.url)), '..', 'cli', name);
 }
 
 /** The person's Jotsu API keys, one per Jotsu site, kept only on their machine (mode 600). */
