@@ -17,8 +17,8 @@ Before changing anything, read `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md`, 
 work. Those rules bind you, with the local-mode exceptions.
 
 When the task depends on how Jotsu itself behaves (connections, secrets, AI models, scheduled jobs,
-deployment) and those files don't settle it, read the page that covers it, listed in
-`${CLAUDE_PLUGIN_ROOT}/reference/docs.md`.
+deployment) and those files don't settle it, find and read the page that covers it, as
+`${CLAUDE_PLUGIN_ROOT}/reference/docs.md` explains.
 
 ## Implement
 

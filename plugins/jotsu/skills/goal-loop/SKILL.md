@@ -45,8 +45,8 @@ Write `artifacts/plan/goals/<nn>-<slug>.json` (schema:
   it needs.
 
 Inspect the current source before deciding the approach; a small experiment is fine. When a task
-depends on how Jotsu behaves, read the page that covers it, listed in
-`${CLAUDE_PLUGIN_ROOT}/reference/docs.md`, and put what the builder needs from it in the task's
+depends on how Jotsu behaves, find and read the page that covers it, as
+`${CLAUDE_PLUGIN_ROOT}/reference/docs.md` explains, and put what the builder needs from it in the task's
 `brief`, with the page's URL. Validate,
 show the person the scenarios and tasks briefly, and commit the plan (`Plan G1: <title>`).
 

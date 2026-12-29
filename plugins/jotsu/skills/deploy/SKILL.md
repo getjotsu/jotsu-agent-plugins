@@ -38,7 +38,7 @@ with the app's `appUrl`. If it fails, read its output: a refused key means the k
 `.env` is no longer valid, so the person saves a new one with `jotsu-login` and replaces
 `JOTSU_API_KEY` in `.env` themselves; a payment or entitlement message means the person has to act
 in Jotsu's billing; anything else is the app's to fix. Jotsu's guide to failed deployments is the
-deploy page listed in `${CLAUDE_PLUGIN_ROOT}/reference/docs.md`.
+docs page on deploying, found as `${CLAUDE_PLUGIN_ROOT}/reference/docs.md` explains.
 
 ## 3. Check and report
 

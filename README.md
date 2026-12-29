@@ -50,9 +50,9 @@ Claude Code starts, so start Claude Code from the organization's folder or with 
 ## Jotsu's documentation
 
 The skills and the builder check Jotsu's public docs at `https://jotsu.com/docs` when a plan or task
-depends on how the platform behaves. `plugins/jotsu/reference/docs.md` lists which page covers what;
-update it when docs pages are added, moved or removed. The app's own `AGENTS.md` still decides how
-its code is written.
+depends on how the platform behaves. They find the page in the site's own list,
+`https://jotsu.com/llms.txt`, by its description, so a new docs page needs no plugin release. The
+app's own `AGENTS.md` still decides how its code is written.
 
 ## Importing an existing app
 
