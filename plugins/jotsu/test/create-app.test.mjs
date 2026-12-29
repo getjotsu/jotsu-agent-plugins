@@ -8,7 +8,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
-const BIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'jotsu-create-app');
+const BIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'cli', 'jotsu-create-app');
 const KEY = 'jotsu_test_key_123';
 
 /**
@@ -77,7 +77,7 @@ test('without a key it asks for jotsu-login and calls nothing', async (t) => {
     const f = await fixture(t);
     const result = await f.run(['--title', 'Field Notes', '--template', 'internal-app']);
     assert.equal(result.code, 1);
-    assert.match(result.output, /Sign in through the browser with:\n  '\/\S+node' '\/\S+\/bin\/jotsu-login' --url http:\/\/127\.0\.0\.1:\d+/);
+    assert.match(result.output, /Sign in through the browser with:\n  '\/\S+node' '\/\S+\/cli\/jotsu-login' --url http:\/\/127\.0\.0\.1:\d+/);
     assert.deepEqual(f.requests, []);
 });
 
@@ -108,7 +108,7 @@ test('jotsu-login --check reports a saved valid key without printing it', async 
         .then(({ stdout }) => ({ code: 0, output: stdout }), (error) => ({ code: error.code, output: error.stderr }));
     const missing = await check();
     assert.equal(missing.code, 1);
-    assert.match(missing.output, /No Jotsu API key is saved for http:\/\/127\.0\.0\.1:\d+\. Sign in through the browser with:\n  '\/\S+node' '\/\S+\/bin\/jotsu-login' --url/);
+    assert.match(missing.output, /No Jotsu API key is saved for http:\/\/127\.0\.0\.1:\d+\. Sign in through the browser with:\n  '\/\S+node' '\/\S+\/cli\/jotsu-login' --url/);
     await f.saveKey();
     const saved = await check();
     assert.deepEqual([saved.code, saved.output.includes(KEY)], [0, false]);

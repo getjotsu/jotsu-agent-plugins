@@ -70,9 +70,35 @@ Claude Code starts, so start Claude Code from the organization's folder or with 
 ## Jotsu's documentation
 
 The skills and the builder check Jotsu's public docs at `https://jotsu.com/docs` when a plan or task
-depends on how the platform behaves. `plugins/jotsu/reference/docs.md` lists which page covers what;
-update it when docs pages are added, moved or removed. The app's own `AGENTS.md` still decides how
-its code is written.
+depends on how the platform behaves. They find the page in the site's own list,
+`https://jotsu.com/llms.txt`, by its description, so a new docs page needs no plugin release. The
+app's own `AGENTS.md` still decides how its code is written.
+
+## Importing an existing app
+
+Asking the AI to "import our app from GitHub" runs the `import-app` skill, for an app a teammate built or one of your
+own on a new computer. You need access to the repository on GitHub, and membership of the Jotsu organization that owns
+the app; one doesn't give you the other.
+
+`jotsu-import-app <owner/name or address>` does the work. It clones the repository with the access your machine already
+has (`gh` when signed in, else git's own), finds the app from the `APP_ID` in its `wrangler.jsonc`, and checks that your
+Jotsu key's organization owns it. Then it writes `.env` and `.dev.vars` with your own key, installs, creates an empty
+local database, type-checks and builds. It changes no committed file and nothing in Jotsu, and lists the names of
+secrets to set again for local use. `--branch`, `--dir`, `--org` and `--url` choose the branch, folder, organization and
+Jotsu site. It refuses a repository that has `.env` or `.dev.vars` committed, or that isn't a Jotsu app. Import only
+repositories you trust: their code runs on your machine with your key.
+
+## Updating an app from its template
+
+An app starts as a copy of a Jotsu template. Asking the AI to "pull in the latest template changes" runs the
+`update-app` skill, which merges what the template has gained since, keeps the app's own changes, and leaves the result
+on a `template-update` branch to try before accepting.
+
+`jotsu-template-update`, run in the app's folder, does the preparation. It downloads the latest template, gives it the
+app's name and bindings, and records it as a commit whose parent is the template version the app has now: the last
+update, or the app's first commit. It prints the changed files, conflicts and migrations, and touches neither the
+branch nor the files. `--base <commit>` names the starting version when it is another commit. Merge updates without
+squashing or rebasing, so the next one can find them. It needs `git` 2.38 or newer and `unzip`.
 
 ## Secrets
 
@@ -83,12 +109,12 @@ The development value is written to the app's `.dev.vars`; the production value 
 as a secret, which the deployed app picks up at its next deploy. The command prints only the name
 and what it set, never a value. `jotsu-secret <NAME> --paste` asks the same questions, hidden, in the
 person's own terminal. Names Jotsu manages (`APP_ID`, `JOTSU_URL`, `JWT_SECRET`, `JOTSU_API_KEY` and
-the bindings) are refused. Asking Claude to "set DUFFEL_API_KEY" opens the form. A session that was
+the bindings) are refused. Asking the AI to "set DUFFEL_API_KEY" opens the form. A session that was
 open while the plugin was updated keeps the old skills: start a new one after updating.
 
 In the Claude desktop app, the skills name each session after its app (`Customer App`, then
-`Customer App / Plan the roadmap` and so on) and file it in a sidebar section named after the app's
-organization.
+`Customer App / Plan the roadmap` and so on) and file it in the app's sidebar section,
+`Acme Inc / Customer App`. A section you rename keeps being used.
 
 ## Layout
 
@@ -106,8 +132,8 @@ An app's roadmap and goals live in its own repository as typed JSON:
 - `artifacts/plan/goals/<nn>-<slug>.json`: one goal's contract summary,
   acceptance scenarios and tasks ([schema](plugins/jotsu/schemas/goal.schema.json)).
 
-`jotsu-plan-validate [app-directory]` (in the plugin's `bin/`, on Claude Code's
-path while the plugin is enabled) checks both against their schemas and the
+`jotsu-plan-validate [app-directory]` (in the plugin's `cli/`, like the other
+`jotsu-*` commands the AI runs) checks both against their schemas and the
 rules across them: at most one active goal and a current goal that has started, task and scenario ids owned by their goal,
 dependencies that exist and form no cycle, and statuses that agree. It needs
 only Node.

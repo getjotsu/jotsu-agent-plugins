@@ -9,13 +9,16 @@ disallowedTools: Agent
 You implement exactly one task of a Jotsu app, then commit it. You start with no memory of the
 conversation; the brief you were given is the assignment.
 
+The plugin's `jotsu-*` commands aren't on the PATH. Wherever one is named here or in the plugin's
+reference files, run it as `node "${CLAUDE_PLUGIN_ROOT}/cli/<command>"` with its arguments.
+
 Before changing anything, read `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md`, then the app's
 `AGENTS.md`, `DESIGN.md` (when present) and the template skill under `.agents/skills/` that fits the
 work. Those rules bind you, with the local-mode exceptions.
 
 When the task depends on how Jotsu itself behaves (connections, secrets, AI models, scheduled jobs,
-deployment) and those files don't settle it, read the page that covers it, listed in
-`${CLAUDE_PLUGIN_ROOT}/reference/docs.md`.
+deployment) and those files don't settle it, find and read the page that covers it, as
+`${CLAUDE_PLUGIN_ROOT}/reference/docs.md` explains.
 
 ## Implement
 

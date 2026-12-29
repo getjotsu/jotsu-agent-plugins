@@ -11,7 +11,7 @@ import { PassThrough } from 'node:stream';
 import { collectInTerminal, formatEnvValue, secretName, setDevVar } from '../lib/app-secret.mjs';
 import { readEnvFile } from '../lib/review-session.mjs';
 
-const SECRET = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'jotsu-secret');
+const SECRET = join(dirname(fileURLToPath(import.meta.url)), '..', 'cli', 'jotsu-secret');
 const KEY = 'jotsu_secret_test_key';
 const DEV = 'sk_test_dev_value_123';
 const PROD = 'sk_live_prod_value_456';

@@ -1,0 +1,18 @@
+#!/usr/bin/env node
+// Clones the Git repository of an existing Jotsu app and connects it to the app, so it runs and deploys from here.
+// Changes no committed file and nothing in Jotsu, and never prints the API key.
+// Without --dir the app goes in <organization>/<repository>, the organization being the API key's.
+// Usage: jotsu-import-app <owner/name | address> [--branch <name>] [--org <slug>] [--url <jotsu-url>] [--dir <directory>]
+// On success it prints the app's title, ID, folder and branch, and the names of the variables .dev.vars lacks.
+// Exit codes: 0 imported, 1 refused or a setup step failed (the message says what to do), 2 the command itself failed.
+import('../lib/import-app.mjs').then(async ({ describeImport, importApp }) => {
+    const { parseArgs } = await import('node:util');
+    const option = { type: 'string' };
+    const { positionals, values } = parseArgs({ args: process.argv.slice(2), allowPositionals: true, options: { branch: option, dir: option, org: option, url: option } });
+    if (positionals.length > 1) throw new Error('Name one repository.');
+    process.stdout.write(`${describeImport(await importApp(positionals[0], values))}\n`);
+}).catch(async (error) => {
+    const { ImportRefused } = await import('../lib/import-app.mjs');
+    process.stderr.write(`jotsu-import-app: ${error.message}\n`);
+    process.exitCode = error instanceof ImportRefused ? 1 : 2;
+});

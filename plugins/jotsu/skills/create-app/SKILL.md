@@ -12,6 +12,9 @@ This creates the app in the person's Jotsu account, sets up its local Git reposi
 template, and runs it at `http://localhost:5173`. Jotsu stores no source code. The local repository
 is the app's source.
 
+The plugin's `jotsu-*` commands aren't on the PATH. Wherever one is named here or in the plugin's
+reference files, run it as `node "${CLAUDE_PLUGIN_ROOT}/cli/<command>"` with its arguments.
+
 Never ask the person to paste their API key into the conversation. Never print, read or commit it,
 or the app's `.env` and `.dev.vars`, which hold it and the app's signing secret.
 
@@ -25,8 +28,8 @@ Ask for the app's name, and which template to start from if the request doesn't 
 | `customer-app` | A public site with a signed-in customer area. |
 | `customer-crm`, `issue-tracker`, `inventory-manager`, `finance-dashboard`, `documentation-site`, `saas-storefront` | A ready-made example of that kind of app, built on one of the two above. |
 
-If the person is unsure which fits, compare them with the template page listed in
-`../../reference/docs.md`.
+If the person is unsure which fits, compare them with the docs page on choosing a
+template, found as `../../reference/docs.md` explains.
 
 The Jotsu site is `https://jotsu.com` unless the person names another. A local Jotsu site is
 usually `http://localhost:5959`; pass it as `--url` to every command below.
@@ -76,8 +79,8 @@ key in the conversation, pass it to a command, or type into a terminal for them:
   app, its Terminal panel), start `<the command --check printed> --paste` there yourself, from their
   home folder. Then tell them it's waiting for their key in that terminal (link the tab if you
   can) and that it stays hidden as they paste.
-- **Otherwise**, show them that command with `--paste` (the full path to `jotsu-login`, since
-  their own terminal doesn't have the plugin on its path) and ask them to run it there.
+- **Otherwise**, show them that command with `--paste` (it has the full
+  path to `jotsu-login`) and ask them to run it there.
 
 Ask them to tell you when it's done. Don't read that terminal's output: a key pasted at the
 wrong prompt would be in it. Check with `jotsu-login --check` again instead.
@@ -95,10 +98,13 @@ From the folder that should hold the person's Jotsu apps, such as `~/Projects` (
 repository):
 
 ```bash
-jotsu-create-app --title "<name>" --template <template> [--org <slug>] [--url <site>] [--dir <folder>]
+node "${CLAUDE_PLUGIN_ROOT}/cli/jotsu-create-app" --title "<name>" --template <template> [--org <slug>] [--url <site>] [--dir <folder>]
 ```
 
-If the app already exists in Jotsu (for example made with the `jotsu` MCP tool `create_app`), set
+If the app's code is already in a Git repository, such as a teammate's on GitHub, use the
+`jotsu:import-app` skill instead: the command below starts from a fresh template.
+
+If the app already exists in Jotsu but has no code yet (for example made with the `jotsu` MCP tool `create_app`), set
 it up with `jotsu-create-app --app <id> [--org <slug>] [--url <site>]` instead; don't create it again.
 
 On success it prints `App ID: <id>` and `Folder: <full path>`, the app's local repository.

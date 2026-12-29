@@ -25,7 +25,7 @@ const MAX_VALUE_LENGTH = 64 * 1024;
 const MAX_FORM_BYTES = 4 * MAX_VALUE_LENGTH;
 
 /** Names Jotsu or the plugin manage; a secret with one of these names would break the app or its tooling. */
-const RESERVED_NAMES = {
+export const RESERVED_NAMES = {
     APP_ID: 'is managed by Jotsu',
     JOTSU_URL: 'is managed by Jotsu',
     ENVIRONMENT: 'is managed by Jotsu',

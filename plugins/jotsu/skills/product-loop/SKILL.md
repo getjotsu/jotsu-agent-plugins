@@ -11,6 +11,9 @@ relative to this skill's folder, not the app's.
 You hold this loop in the main conversation. The person owns the product decisions; you propose
 and they approve.
 
+The plugin's `jotsu-*` commands aren't on the PATH. Wherever one is named here or in the plugin's
+reference files, run it as `node "${CLAUDE_PLUGIN_ROOT}/cli/<command>"` with its arguments.
+
 Read `../../reference/local-mode.md` first. Name and file this session as
 `../../reference/sessions.md` describes. Work in the app's folder.
 
@@ -18,7 +21,7 @@ Read `../../reference/local-mode.md` first. Name and file this session as
 
 - Read the app's `AGENTS.md`, `artifacts/` and `docs/` to know what the template already does.
 - When the plan depends on what Jotsu supports (outside systems, email, AI, scheduled jobs, domains),
-  check the page that covers it, listed in `../../reference/docs.md`, before you
+  check the page that covers it, found as `../../reference/docs.md` explains, before you
   propose a goal around it.
 - Ask what the app is for, who uses it and what they need to get done. Ask only the questions whose
   answers change the plan; make routine choices yourself and say what you chose.

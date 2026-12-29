@@ -11,6 +11,9 @@ relative to this skill's folder, not the app's.
 Read `../../reference/local-mode.md` first. Name and file this session as
 `../../reference/sessions.md` describes.
 
+The plugin's `jotsu-*` commands aren't on the PATH. Wherever one is named here or in the plugin's
+reference files, run it as `node "${CLAUDE_PLUGIN_ROOT}/cli/<command>"` with its arguments.
+
 1. **Start.** In the goal file, set the task's `status` to `active` and `currentTaskId` to its id.
    Its dependencies must be `complete`. Run `jotsu-plan-validate`. Make sure the dev server
    responds.

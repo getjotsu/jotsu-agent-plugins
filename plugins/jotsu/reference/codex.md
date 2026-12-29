@@ -4,11 +4,12 @@ The skills are shared with Claude Code. In Codex these rules replace theirs wher
 
 ## Commands
 
-The plugin's folder is two levels above the skill's `SKILL.md`. Its commands (`jotsu-login`,
-`jotsu-create-app`, `jotsu-secret`, `jotsu-plan-validate`, `jotsu-review-session`) are in its `bin/`,
-which is not on your PATH: run each by its full path, quoted, such as
-`"<plugin folder>/bin/jotsu-login" --check`. Don't copy or link them elsewhere. Never run anything in the
-plugin's `scripts/`.
+The plugin's folder is two levels above the folder that holds the skill's `SKILL.md`. Where a skill writes
+`${CLAUDE_PLUGIN_ROOT}`, put that folder's full path instead: Codex doesn't set the variable. The commands
+(`jotsu-login`, `jotsu-create-app`, `jotsu-import-app`, `jotsu-template-update`, `jotsu-secret`,
+`jotsu-plan-validate`, `jotsu-review-session`) are in its `cli/`, so run each like
+`node "<plugin folder>/cli/jotsu-login" --check`. Don't copy or link them elsewhere. Never run anything in
+the plugin's `scripts/`.
 
 ## The sandbox
 
@@ -16,9 +17,11 @@ Codex's usual sandbox blocks network access, local servers, Git commits and writ
 workspace, so these steps fail inside it. Ask to run them outside the sandbox from the start, saying
 in a few words what each does:
 
-- `jotsu-login` (also with `--check`), `jotsu-create-app` and `jotsu-secret`;
+- `jotsu-login` (also with `--check`), `jotsu-create-app`, `jotsu-import-app`, `jotsu-template-update` and
+  `jotsu-secret`;
 - `npm install`, `npm run dev`, `npm test`, `npm run deploy`, and `curl`, including to `localhost`;
-- `git add` and `git commit`.
+- `gh`, and every `git` command that changes the repository or reaches a remote, such as `git add`,
+  `git commit`, `git switch`, `git merge` and `git fetch`.
 
 `jotsu-plan-validate` and `npm run typecheck` need no network; try them in the sandbox first. If the
 person declines a step, stop and say what can't be done without it. Never change the person's Codex

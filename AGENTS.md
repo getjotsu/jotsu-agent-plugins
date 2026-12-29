@@ -22,27 +22,31 @@ plugins/jotsu/
   .codex-plugin/mcp.json            Jotsu's MCP interface for Codex, with the headers helper at its versioned install path
   assets/icon-square.svg            The same logo on a square canvas, for Codex
   assets/icon.svg                   Jotsu's logo, the manifest's icon (read only by Anthropic's plugin directory)
-  bin/                              CLIs on Claude Code's PATH (not the person's terminal) while the plugin is enabled:
+  cli/                              CLIs the skills run by full path (never a top-level bin/, see Hard rules):
     jotsu-plan-validate               check an app's loop state
     jotsu-login                       save a Jotsu API key per organization: approved in the browser, or --paste (hidden)
     jotsu-create-app                  create an app in Jotsu and set up its local repository
+    jotsu-import-app                  clone an existing app's Git repository and connect it to its Jotsu app
     jotsu-review-session              mint a local test-user session for the builder and reviewer
     jotsu-secret                      set a secret's dev value in .dev.vars and its production value in Jotsu,
                                       entered in a local browser form, or with --paste (hidden)
+    jotsu-template-update             prepare the latest version of an app's template as a commit to merge
   lib/                              the logic behind each CLI (plan-validate, json-schema, create-app
-                                    (runs `jotsu clone`), jotsu-credentials, browser-login, review-session,
-                                    app-secret, mcp-headers, agent-name)
-  scripts/jotsu-mcp-headers         headers helper for .mcp.json and .codex-plugin/mcp.json; off the agent's PATH
+                                    (runs `jotsu clone`), import-app, jotsu-credentials, browser-login, review-session,
+                                    app-secret, template-update, mcp-headers, agent-name)
+  scripts/jotsu-mcp-headers         headers helper for .mcp.json and .codex-plugin/mcp.json; skills never run it
   schemas/roadmap.schema.json       Schema for artifacts/plan/roadmap.json
   schemas/goal.schema.json          Schema for artifacts/plan/goals/<nn>-<slug>.json
-  skills/                           create-app, product-loop, goal-loop, build-loop, manage-app, deploy
+  skills/                           create-app, import-app, product-loop, goal-loop, build-loop, manage-app,
+                                    update-app, deploy
   .mcp.json                         Claude Code's connection to Jotsu's MCP interface at ${JOTSU_URL:-https://jotsu.com}/mcp
   agents/                           builder, reviewer
   reference/local-mode.md           how local work differs from the templates' hosted rules
   reference/codex.md                what Codex does differently; every skill sends Codex here first
   reference/claude-desktop.md       a new app's preview entry, Browser pane and session move (Claude Code only)
-  reference/docs.md                 which page of Jotsu's public docs covers what, and which source wins
-  reference/sessions.md             naming an app's sessions and filing them under its organization (desktop app)
+  reference/docs.md                 how to find a page of Jotsu's public docs (from the site's llms.txt; keep no
+                                    page list here), and which source wins
+  reference/sessions.md             naming an app's sessions and filing them in its sidebar section (desktop app)
   test/*.test.mjs                   node:test suites
 ```
 
@@ -56,7 +60,7 @@ Hooks go in the standard Claude Code plugin location, `plugins/jotsu/hooks/`. No
   never printed), or with `--paste` from the person's own terminal. Other CLIs
   read the saved file or `JOTSU_API_KEY` and never print it. The one exception is
   `scripts/jotsu-mcp-headers`, which writes the key to Claude Code or Codex as
-  the MCP headers helper; keep it out of `bin/` so the agent can't run it. Choose a saved
+  the MCP headers helper; keep it out of `cli/`, and never have a skill run it. Choose a saved
   key only through `selectApiKey`, which never falls back to another
   organization's key.
 - **Never handle an app's secret values in the conversation either.** `jotsu-secret`
@@ -64,13 +68,22 @@ Hooks go in the standard Claude Code plugin location, `plugins/jotsu/hooks/`. No
   `.dev.vars` and Jotsu itself, and prints only names. Skills send secrets through
   it, never through `set_environment_variable`; keep values out of its output,
   pages' error text and exceptions.
+- **Imported repositories are not trusted with the key until checked.** `import-app` sends the key only
+  to the site the person named, never one the repository names, and refuses a repository that tracks
+  `.env` or `.dev.vars`. It writes the same local files as `jotsu clone` (`writeLocalEnvironment` in
+  `@jotsu/cli`); keep the two in step.
 - **No runtime dependencies.** The plugin runs on users' machines with only
   Node. Use only `node:` built-ins; don't add packages to `package.json` or
   vendor libraries. That's why `json-schema.mjs` exists.
 - **ES modules, no build step.** Write plain `.mjs` that Node runs as is. No
   TypeScript, bundlers or transpilers.
+- **No top-level `bin/` in the plugin.** claude.ai and the desktop app's **Add marketplace** refuse a
+  plugin that has one, saying only "1 plugin failed validation"; `claude plugin validate` doesn't
+  catch it (`test/packaging.test.mjs` does). Commands live in `cli/`, on no PATH, so every skill and
+  agent says to run them as `node "${CLAUDE_PLUGIN_ROOT}/cli/<command>"`. Claude Code fills that
+  variable in only in skills and agents, not in `reference/` files.
 - **The CLI stays a thin wrapper.** Put logic in `lib/` so it can be tested.
-  `bin/` scripts parse arguments, call into `lib/`, print the result and set
+  `cli/` scripts parse arguments, call into `lib/`, print the result and set
   the exit code (0 valid, 1 invalid, 2 the tool itself failed). Keep them
   executable (`chmod +x`) with a `#!/usr/bin/env node` shebang.
 - **Resolve paths from the module, not the cwd.** Use
@@ -78,17 +91,27 @@ Hooks go in the standard Claude Code plugin location, `plugins/jotsu/hooks/`. No
 
 ## Supporting Claude Code and Codex
 
-- The skills, `bin/`, `lib/`, schemas and marketplace are shared. Don't fork a skill per tool: put what
+- The skills, `cli/`, `lib/`, schemas and marketplace are shared. Don't fork a skill per tool: put what
   only Codex needs in `reference/codex.md`, and what only the Claude desktop app needs in
   `reference/claude-desktop.md` or `reference/sessions.md`.
 - In skills, name plugin files relative to the skill's folder (`../../reference/docs.md`). Codex doesn't
-  expand `${CLAUDE_PLUGIN_ROOT}`; only `agents/*.md` and `.mcp.json`, which only Claude Code loads, use it.
-- Codex doesn't put `bin/` on the PATH. `reference/codex.md` lists the commands; add a new one there.
+  expand `${CLAUDE_PLUGIN_ROOT}`, so skills use it only to run a command
+  (`node "${CLAUDE_PLUGIN_ROOT}/cli/<command>"`), and `reference/codex.md` tells Codex what to put there.
+  `agents/*.md` and `.mcp.json`, which only Claude Code loads, can use it freely.
+- `reference/codex.md` lists the commands and which need to run outside Codex's sandbox; add a new one there.
 - Codex runs the MCP headers helper through a shell in the session's folder with a stripped environment
   (`HOME` and `PATH`, but no `CODEX_HOME` or `JOTSU_*`) and gives it no plugin path. So
   `.codex-plugin/mcp.json` spells out the install path, including the marketplace's name and the version.
 - Text for the person says "the AI", or names the tool with `agentName()`, never "Claude" outright.
 - Codex doesn't run plugin agents, so the goal and build loops are Claude Code only for now.
+
+## Template updates
+
+- `lib/template-update.mjs` must change a downloaded template exactly as `jotsu clone` does (`@jotsu/cli`'s
+  `updateWranglerBindings` and `setAppName`). A difference shows up in every app as a template change or a false
+  conflict, so change both together.
+- Template commits are found again by their subject and `Jotsu-Template-Archive` trailer. Keep both readable by later
+  versions.
 
 ## Changing the plan schemas
 

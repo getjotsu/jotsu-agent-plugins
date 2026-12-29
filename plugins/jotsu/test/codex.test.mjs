@@ -51,15 +51,16 @@ test('every skill sends Codex to its guide and names plugin files by paths both 
     for (const name of readdirSync(join(PLUGIN, 'skills'))) {
         const folder = join(PLUGIN, 'skills', name);
         const text = readFileSync(join(folder, 'SKILL.md'), 'utf8');
-        assert.doesNotMatch(text, /PLUGIN_ROOT/, name);
+        // Codex doesn't expand the variable; its guide explains this one use.
+        assert.doesNotMatch(text.replaceAll('node "${CLAUDE_PLUGIN_ROOT}/cli/', ''), /PLUGIN_ROOT/, name);
         assert.match(text, /^In Codex, read `\.\.\/\.\.\/reference\/codex\.md` before anything else here\./m, name);
         for (const [path] of text.matchAll(/\.\.\/\.\.\/[\w./-]*\w/g)) assert.ok(existsSync(join(folder, path)), `${name}: ${path}`);
     }
 });
 
-test('the Codex guide names every command in bin/', () => {
+test('the Codex guide names every command in cli/', () => {
     const guide = readFileSync(join(PLUGIN, 'reference', 'codex.md'), 'utf8');
-    for (const command of readdirSync(join(PLUGIN, 'bin'))) assert.ok(guide.includes(`\`${command}\``), command);
+    for (const command of readdirSync(join(PLUGIN, 'cli'))) assert.ok(guide.includes(`\`${command}\``), command);
 });
 
 test('text for the person names the agent that ran the command', async () => {

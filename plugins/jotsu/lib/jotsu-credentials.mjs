@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url';
 
 export const DEFAULT_JOTSU_URL = 'https://jotsu.com';
 
-/** The absolute path of a plugin CLI, runnable from anywhere (plugin bin/ is on Claude Code's PATH, not on Codex's or the person's terminal's). */
+/** The absolute path of a plugin CLI, runnable from anywhere (the plugin's cli/ is on no PATH). */
 export function pluginBin(name) {
-    return join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', name);
+    return join(dirname(fileURLToPath(import.meta.url)), '..', 'cli', name);
 }
 
 /** The person's Jotsu API keys, one per Jotsu site, kept only on their machine (mode 600). */
@@ -145,7 +145,7 @@ export async function checkLogin(jotsuUrl, options = {}) {
     const { valid, organization } = await verifyApiKey(jotsuUrl, selected.apiKey);
     const org = selected.org || slugFolder(organization?.slug);
     if (!valid) return { ok: false, message: `${jotsuUrl} no longer accepts the saved API key${org ? ` for ${org}` : ''}. Sign in through the browser with:\n  ${loginCommand(jotsuUrl)}` };
-    // "Acme Inc (acme)": the name titles the organization's sidebar section, the slug its folder.
+    // "Acme Inc (acme)": the name starts its apps' sidebar sections, the slug its folder.
     const name = typeof organization?.name === 'string' ? organization.name.trim() : '';
     const label = org && name && name !== org ? `${name} (${org})` : org || name;
     return { ok: true, message: `A valid Jotsu API key${label ? ` for the organization ${label}` : ''} is saved for ${jotsuUrl}.` };

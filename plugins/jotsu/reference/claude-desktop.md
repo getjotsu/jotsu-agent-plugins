@@ -35,7 +35,7 @@ entry's name only in a later session that runs in the app folder: the preview to
 - If you can move this session to another folder, move it to the `Folder:` path `jotsu-create-app`
   printed. The move takes effect when your turn ends, so keep using full paths until then.
 - If you can rename this session and file it in the sidebar's sections, name it after the app's title
-  (the one given to `--title`, or for `--app` the app's name in Jotsu) and file it under the
-  organization's section, as `sessions.md` beside this file describes. The organization is the one
+  (the one given to `--title`, or for `--app` the app's name in Jotsu) and file it in the
+  app's section, `<organization name> / <app title>`, as `sessions.md` beside this file describes. The organization is the one
   `jotsu-login --check` named.
 - If you can't move it, tell the person to open the folder in Claude Code (`cd <folder> && claude`).

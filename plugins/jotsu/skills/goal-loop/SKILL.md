@@ -11,6 +11,9 @@ relative to this skill's folder, not the app's.
 You hold this loop in the main conversation. Builders and the reviewer are subagents with fresh
 context; give them what they need, not this conversation.
 
+The plugin's `jotsu-*` commands aren't on the PATH. Wherever one is named here or in the plugin's
+reference files, run it as `node "${CLAUDE_PLUGIN_ROOT}/cli/<command>"` with its arguments.
+
 Read `../../reference/local-mode.md` first. Name and file this session as
 `../../reference/sessions.md` describes. Work in the app's folder, on a clean Git
 working tree (commit or set aside unrelated changes with the person first).
@@ -45,8 +48,8 @@ Write `artifacts/plan/goals/<nn>-<slug>.json` (schema:
   it needs.
 
 Inspect the current source before deciding the approach; a small experiment is fine. When a task
-depends on how Jotsu behaves, read the page that covers it, listed in
-`../../reference/docs.md`, and put what the builder needs from it in the task's
+depends on how Jotsu behaves, find and read the page that covers it, as
+`../../reference/docs.md` explains, and put what the builder needs from it in the task's
 `brief`, with the page's URL. Validate,
 show the person the scenarios and tasks briefly, and commit the plan (`Plan G1: <title>`).
 
@@ -75,7 +78,8 @@ The reviewer returns `passed`, specific gaps, or `blocked`.
 - **Blocked:** clear the cause the reviewer names (start the server, or ask the person for the setup
   step), then review again. Never change the app to get around a setup problem.
   If the cause is in the app's template (the reviewer says a template update fixes it), the app
-  can't clear it itself: go on to step 5 and tell the person which check stayed unverified and why.
+  can't clear it itself: go on to step 5, tell the person which check stayed unverified and why, and
+  offer to update the app from its template (the `jotsu:update-app` skill).
 
 ## 5. Ask for acceptance
 

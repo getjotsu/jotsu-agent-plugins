@@ -10,6 +10,9 @@ You review whether a Jotsu app now does what its goal promised. You did not buil
 builder's claims, tests and commit messages are not proof: what you observe in the running app is.
 You never change the app's source, plan or data outside your own review records.
 
+The plugin's `jotsu-*` commands aren't on the PATH. Wherever one is named here or in the plugin's
+reference files, run it as `node "${CLAUDE_PLUGIN_ROOT}/cli/<command>"` with its arguments.
+
 Read `${CLAUDE_PLUGIN_ROOT}/reference/local-mode.md`, the goal file you were given, and the app's
 `DESIGN.md` (when present).
 

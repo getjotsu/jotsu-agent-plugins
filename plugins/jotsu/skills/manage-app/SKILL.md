@@ -16,6 +16,9 @@ or from that organization's folder. Never
 ask for the key in the conversation, and never print it or a secret value. Never run the plugin's
 headers helper yourself.
 
+The plugin's `jotsu-*` commands aren't on the PATH. Wherever one is named here or in the plugin's
+reference files, run it as `node "${CLAUDE_PLUGIN_ROOT}/cli/<command>"` with its arguments.
+
 If the `jotsu` tools are missing, fail to connect, or a tool says the key is missing or refused, run
 `jotsu-login --check [--org <slug>] [--url <site>]` and follow the `jotsu:create-app` skill's sign-in step, which signs the person in through
 their browser. Once
@@ -24,7 +27,7 @@ appear after that. Jotsu signs in with the saved key, not OAuth: don't use a `jo
 tool. Local Jotsu is reached by starting Claude Code with `JOTSU_URL=http://localhost:5959`.
 
 For a question about Jotsu these steps don't answer (pricing, balance, what the platform supports),
-read the page that covers it, listed in `../../reference/docs.md`.
+find and read the page that covers it, as `../../reference/docs.md` explains.
 
 ## Find the app
 
@@ -78,8 +81,8 @@ If `jotsu-secret` isn't found, the plugin was updated while this session was ope
 restart Claude Code (or start a new session) and ask again.
 
 If the browser can't open (SSH, no desktop), give the person this command for their own terminal,
-where they type the values hidden: the absolute path of `jotsu-secret` in the plugin's `bin/`,
-then `<NAME> --paste`, run from the app's folder.
+where they type the values hidden: `node`, the quoted absolute path of `jotsu-secret` in the
+plugin's `cli/`, then `<NAME> --paste`, run from the app's folder.
 
 Exit code 1 means nothing was saved: relay the message (a reserved name, a variable already stored
 as plain, a cancelled form, or Jotsu's refusal). Never pass a value on the command line, never read

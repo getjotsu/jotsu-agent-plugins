@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const BIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'jotsu-review-session');
+const BIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'cli', 'jotsu-review-session');
 
 function appFolder(t, devVars) {
     const root = mkdtempSync(join(tmpdir(), 'jotsu-review-'));

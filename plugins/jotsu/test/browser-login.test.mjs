@@ -9,7 +9,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
-const LOGIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'jotsu-login');
+const LOGIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'cli', 'jotsu-login');
 const KEY = 'jotsu_browser_key_456';
 
 /**
