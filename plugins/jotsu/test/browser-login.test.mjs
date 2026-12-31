@@ -152,6 +152,17 @@ test('a rate-limited exchange says to wait, and a redirected one is not followed
     assert.ok(!existsSync(join(f.config, 'jotsu', 'credentials.json')));
 });
 
+test('each platform\'s opener gets the whole address as one argument, without a shell', async () => {
+    const { browserCommand } = await import('../lib/browser-login.mjs');
+    const url = 'https://jotsu.com/cli/authorize?redirect_uri=http%3A%2F%2F127.0.0.1%3A5000%2Fcallback&state=s&code_challenge=c&code_challenge_method=S256';
+    assert.deepEqual(browserCommand(url, 'win32', {}), ['rundll32', ['url.dll,FileProtocolHandler', url]]);
+    assert.deepEqual(browserCommand(url, 'darwin', {}), ['open', [url]]);
+    assert.deepEqual(browserCommand(url, 'linux', {}), ['xdg-open', [url]]);
+    for (const platform of ['win32', 'darwin', 'linux']) {
+        assert.deepEqual(browserCommand(url, platform, { BROWSER: 'my-browser' }), ['my-browser', [url]], platform);
+    }
+});
+
 test('--paste needs the person\'s own terminal', async (t) => {
     const f = await fixture(t);
     const result = await f.run(['--paste']);

@@ -33,7 +33,7 @@ what to do:
 
 - **Uncommitted changes:** ask the person whether to commit them. Don't stash or discard them
   yourself. If a goal's task is half built, finish it first.
-- **No accepted API key:** sign the person in as step 3 of the `jotsu:create-app` skill describes.
+- **No accepted API key:** sign the person in with the `jotsu:sign-in` skill.
 
 If the app already has the latest template, say so and stop.
 

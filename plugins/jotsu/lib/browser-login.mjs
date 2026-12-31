@@ -32,14 +32,22 @@ export function clientName(host = hostname(), environment = process.env) {
 }
 
 /**
- * Opens a URL in the person's browser: $BROWSER when set, else the platform's opener. Calls `failed` when no browser
+ * The command that opens a URL: $BROWSER when set, else the platform's opener. Windows' runs without a shell, because
+ * `cmd /c start` ends the address at its first `&`. rundll32 may exit 0 without opening anything.
+ */
+export function browserCommand(url, platform = process.platform, environment = process.env) {
+    if (environment.BROWSER) return [environment.BROWSER, [url]];
+    if (platform === 'darwin') return ['open', [url]];
+    if (platform === 'win32') return ['rundll32', ['url.dll,FileProtocolHandler', url]];
+    return ['xdg-open', [url]];
+}
+
+/**
+ * Opens a URL in the person's browser, as browserCommand chooses. Calls `failed` when no browser
  * could be started (none installed, a headless machine); the printed address may still work, so it isn't fatal.
  */
 export function openInBrowser(url, failed) {
-    const [command, args] = process.env.BROWSER ? [process.env.BROWSER, [url]]
-        : process.platform === 'darwin' ? ['open', [url]]
-            : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]]
-                : ['xdg-open', [url]];
+    const [command, args] = browserCommand(url);
     try {
         const child = spawn(command, args, { detached: true, stdio: 'ignore' });
         child.on('error', failed);

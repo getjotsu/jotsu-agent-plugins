@@ -37,8 +37,8 @@ codex plugin marketplace add getjotsu/jotsu-agent-plugins
 codex plugin add jotsu@Jotsu
 ```
 
-Ask Codex to create a Jotsu app or list your Jotsu apps; it signs you in through the browser the first
-time. What differs from Claude Code:
+Ask Codex to sign you in to Jotsu, create a Jotsu app or list your Jotsu apps; it signs you in through
+the browser the first time. What differs from Claude Code:
 
 - Codex's sandbox blocks network access, local servers and Git commits, so Codex asks for approval to
   sign in, create an app, run it, commit and deploy.
@@ -55,6 +55,10 @@ The plugin connects Claude Code to Jotsu's MCP interface at `https://jotsu.com/m
 create and delete apps, manage their environment variables, check their deployment and give a
 deployed app a custom domain (Pro). Start
 Claude Code with `JOTSU_URL=http://localhost:5959` to use a local Jotsu site.
+
+Asking the AI to "sign me in to Jotsu" runs the `sign-in` skill, which runs `jotsu-login` and gives you
+the address to open if your browser doesn't. You sign in on Jotsu's own page, in your own browser, with
+Google, GitHub or a password; the AI never asks for your email or password.
 
 `jotsu-login` signs in through the browser: it opens Jotsu, the person chooses the organization
 and approves, and Jotsu sends a new API key straight back to `jotsu-login` (a loopback

@@ -104,3 +104,11 @@ test('jotsu-login --check names the organization whose key it checked', async (t
 test('an organization slug is a folder name only when it is one name', () => {
     assert.deepEqual(['acme', 'acme-inc.2', '', '..', 'a/b', null].map(credentials.slugFolder), ['acme', 'acme-inc.2', '', '', '', '']);
 });
+
+test('the printed sign-in command runs in any Windows terminal, and is shell-quoted elsewhere', () => {
+    const login = 'C:\\Users\\Ann O\'Neil\\jotsu\\cli\\jotsu-login';
+    assert.equal(credentials.loginCommand('https://jotsu.com', 'win32', login), `node "${login}"`);
+    assert.equal(credentials.loginCommand('http://localhost:5959', 'win32', login), `node "${login}" --url http://localhost:5959`);
+    assert.equal(credentials.loginCommand('https://jotsu.com', 'darwin', "/Users/ann/o'neil/jotsu-login"),
+        `'${process.execPath}' '/Users/ann/o'\\''neil/jotsu-login'`);
+});

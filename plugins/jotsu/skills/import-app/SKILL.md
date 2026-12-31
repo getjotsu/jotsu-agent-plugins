@@ -31,12 +31,10 @@ it is theirs or their organization's. If it belongs to someone else, say this an
 
 ## 2. Get ready
 
-Follow these steps of the `jotsu:create-app` skill (`../../skills/create-app/SKILL.md`):
-
-- step 2, Node;
-- step 3, the saved key. It must be for the Jotsu organization that owns the app, which can differ
-  from the GitHub organization's name;
-- step 4, port 5173.
+- **The saved key:** follow the `jotsu:sign-in` skill (`../../skills/sign-in/SKILL.md`). The key must be
+  for the Jotsu organization that owns the app, which can differ from the GitHub organization's name.
+- **Node and port 5173:** follow steps 2 and 4 of the `jotsu:create-app` skill
+  (`../../skills/create-app/SKILL.md`).
 
 ## 3. Import it
 
@@ -58,7 +56,7 @@ On success it prints the app's title, ID, `Folder:` and branch. If it stops, the
   They sign in with `gh auth login` in their own terminal, or ask the repository's owner for access.
   A GitHub organization with single sign-on may also have to authorize their login.
 - **The organization has no such app:** they may belong to the right one but have another's key
-  saved. Ask which organization owns the app, sign them in to it, and pass `--org <slug>`. If they
+  saved. Ask which organization owns the app, sign them in to it (`jotsu:sign-in`), and pass `--org <slug>`. If they
   aren't a member, one of its admins has to invite them. Don't change the app's `APP_ID` to get past this.
 - **The app belongs to another Jotsu site:** confirm the site with the person before passing
   `--url`; their key is sent there.
