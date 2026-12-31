@@ -4,6 +4,7 @@ import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readd
 import { basename, dirname, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { RESERVED_NAMES, formatEnvValue } from './app-secret.mjs';
+import { npmCommand } from './external-programs.mjs';
 import { loginCommand, normalizeJotsuUrl, selectApiKey, slugFolder, verifyApiKey } from './jotsu-credentials.mjs';
 import { parseJsonc } from './template-update.mjs';
 
@@ -133,7 +134,7 @@ async function setUp(folder) {
     ];
     for (const [index, args] of steps.entries()) {
         process.stdout.write(`Running npm ${args.join(' ')}...\n`);
-        if (await runVisibly('npm', args, folder)) continue;
+        if (await runVisibly(...npmCommand('npm', args), folder)) continue;
         const rest = steps.slice(index).map((step) => `npm ${step.join(' ')}`).join(' && ');
         throw new ImportRefused(`npm ${args.join(' ')} failed. The app is cloned and connected at ${folder}; don't import it again. Fix the problem, then run there:\n  ${rest}`);
     }
@@ -162,6 +163,8 @@ export async function importApp(repository, { branch, dir, org, url } = {}) {
     if (!dir && !slug) throw new ImportRefused(`${jotsuUrl} did not give the API key's organization a slug to name its folder. Pass --dir <folder> to choose the folder; nothing was cloned.`);
     const folder = resolve(dir || (basename(process.cwd()) === slug ? source.name : join(slug, source.name)));
     requireEmptyFolder(folder);
+    // On Windows this throws when npm is missing: find out before cloning.
+    npmCommand('npm', []);
 
     // Clone beside the final folder and move it there once it is known to be this organization's app.
     const parent = dirname(folder);

@@ -48,6 +48,13 @@ time. What differs from Claude Code:
   reach them.
 - The tools need Codex's own folder at `~/.codex` (no `CODEX_HOME` elsewhere).
 
+## Windows
+
+Windows support is incomplete and hasn't been tried on a Windows machine yet; use WSL. The commands for importing an
+app and updating it from its template no longer need a shell there, but the app templates' own `npm run dev` still
+fails. `jotsu-create-app` stops before creating anything, because the published `@jotsu/cli` that sets up the app's
+folder doesn't run on Windows. Set `JOTSU_CLI` to a local `@jotsu/cli` build that does.
+
 ## Jotsu tools in Claude Code
 
 The plugin connects Claude Code to Jotsu's MCP interface at `https://jotsu.com/mcp` (or
@@ -98,7 +105,8 @@ on a `template-update` branch to try before accepting.
 app's name and bindings, and records it as a commit whose parent is the template version the app has now: the last
 update, or the app's first commit. It prints the changed files, conflicts and migrations, and touches neither the
 branch nor the files. `--base <commit>` names the starting version when it is another commit. Merge updates without
-squashing or rebasing, so the next one can find them. It needs `git` 2.38 or newer and `unzip`.
+squashing or rebasing, so the next one can find them. It needs `git` 2.38 or newer, and `unzip`
+(on Windows, the `tar.exe` that Windows 10 and later include).
 
 ## Secrets
 

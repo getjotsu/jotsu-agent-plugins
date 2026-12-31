@@ -33,7 +33,7 @@ plugins/jotsu/
     jotsu-template-update             prepare the latest version of an app's template as a commit to merge
   lib/                              the logic behind each CLI (plan-validate, json-schema, create-app
                                     (runs `jotsu clone`), import-app, jotsu-credentials, browser-login, review-session,
-                                    app-secret, template-update, mcp-headers, agent-name)
+                                    app-secret, template-update, external-programs, mcp-headers, agent-name)
   scripts/jotsu-mcp-headers         headers helper for .mcp.json and .codex-plugin/mcp.json; skills never run it
   schemas/roadmap.schema.json       Schema for artifacts/plan/roadmap.json
   schemas/goal.schema.json          Schema for artifacts/plan/goals/<nn>-<slug>.json
@@ -86,6 +86,11 @@ Hooks go in the standard Claude Code plugin location, `plugins/jotsu/hooks/`. No
   `cli/` scripts parse arguments, call into `lib/`, print the result and set
   the exit code (0 valid, 1 invalid, 2 the tool itself failed). Keep them
   executable (`chmod +x`) with a `#!/usr/bin/env node` shebang.
+- **Start programs without a shell, on Windows too.** There `npm` and `npx` are `.cmd` files Node can't start,
+  and `unzip` is missing: get their command from `lib/external-programs.mjs`, and add other programs that differ
+  there. `git` and `gh` are ordinary executables.
+  `requireSupportedPlatform` in `lib/create-app.mjs` refuses Windows because the pinned `@jotsu/cli` doesn't do this;
+  remove it, and the README's note, when `CLI_PACKAGE` names a version that does.
 - **Resolve paths from the module, not the cwd.** Use
   `fileURLToPath(import.meta.url)`. The CLI runs from inside app repositories.
 

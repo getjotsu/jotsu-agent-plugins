@@ -2,6 +2,7 @@ import { execFile, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { parseArgs, promisify } from 'node:util';
+import { npmCommand } from './external-programs.mjs';
 import { loginCommand, normalizeJotsuUrl, selectApiKey, slugFolder, verifyApiKey } from './jotsu-credentials.mjs';
 
 /** @jotsu/cli 0.3.0 is the first whose `clone` sets up a local app from its template and names it after its title. */
@@ -25,13 +26,16 @@ export async function main(argv) {
     const appFolder = values.dir || (values.app ? '' : directoryName(values.title));
     // Catch the usual local setup failures before creating anything in Jotsu, so they leave no app behind.
     if (cli && !existsSync(cli)) throw new Error(`JOTSU_CLI does not exist: ${cli}. Nothing was created.`);
-    if (!cli) await requirePublishedCli();
+    if (!cli) {
+        requireSupportedPlatform();
+        await requirePublishedCli();
+    }
     if (appFolder) requireEmptyFolder(join(orgFolder, appFolder));
     const appId = values.app?.trim() || await createInJotsu(jotsuUrl, apiKey, values.title.trim(), values.template.trim());
-    const [command, args] = cli ? [process.execPath, [cli]] : ['npx', ['--yes', CLI_PACKAGE]];
     // `jotsu clone` falls back to the app id when the title gives no folder name.
     const folder = appFolder || (values.app ? '' : appId);
-    const setupArgs = [...args, 'clone', '--url', jotsuUrl, '--app', appId, '--no-dev', ...(folder ? [folder] : [])];
+    const cloneArgs = ['clone', '--url', jotsuUrl, '--app', appId, '--no-dev', ...(folder ? [folder] : [])];
+    const [command, args] = cli ? [process.execPath, [cli, ...cloneArgs]] : npmCommand('npx', ['--yes', CLI_PACKAGE, ...cloneArgs]);
     if (orgFolder) mkdirSync(orgFolder, { recursive: true });
     // The folder to name when setting up again, relative to where this ran.
     const rerunFolder = folder && join(orgFolder, folder);
@@ -39,7 +43,7 @@ export async function main(argv) {
     // Without a folder argument `jotsu clone` names the folder after the app's title: note what is there to find it after.
     const before = folder ? null : new Set(readdirSync(cwd));
     const code = await new Promise((resolve, reject) => {
-        const child = spawn(command, setupArgs, { cwd, stdio: ['ignore', 'inherit', 'inherit'], env: { ...process.env, JOTSU_API_KEY: apiKey } });
+        const child = spawn(command, args, { cwd, stdio: ['ignore', 'inherit', 'inherit'], env: { ...process.env, JOTSU_API_KEY: apiKey } });
         child.on('error', reject);
         child.on('exit', (exitCode) => resolve(exitCode ?? 1));
     });
@@ -86,9 +90,19 @@ function requireEmptyFolder(dir) {
     }
 }
 
+/**
+ * The `jotsu clone` in CLI_PACKAGE starts `npm` and `unzip` by name, which fails on Windows after the app exists in
+ * Jotsu. Remove this once CLI_PACKAGE names a version that runs there.
+ */
+export function requireSupportedPlatform(platform = process.platform) {
+    if (platform !== 'win32') return;
+    throw new Error(`${CLI_PACKAGE}, which sets up the app's folder, does not run on Windows yet. Create the app on macOS, Linux or WSL, or set JOTSU_CLI to a locally built @jotsu/cli (dist/cli.js) that does; nothing was created.`);
+}
+
 async function requirePublishedCli() {
+    const [command, args] = npmCommand('npm', ['view', CLI_PACKAGE, 'version']);
     let version = '';
-    try { version = (await promisify(execFile)('npm', ['view', CLI_PACKAGE, 'version'], { encoding: 'utf8' })).stdout.trim(); }
+    try { version = (await promisify(execFile)(command, args, { encoding: 'utf8' })).stdout.trim(); }
     catch { version = ''; }
     if (!version) {
         throw new Error(`${CLI_PACKAGE} could not be found or reached on npm. Set JOTSU_CLI to a locally built @jotsu/cli (dist/cli.js); nothing was created.`);

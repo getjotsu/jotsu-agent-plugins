@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { unzipCommand } from './external-programs.mjs';
 import { normalizeJotsuUrl, selectApiKey } from './jotsu-credentials.mjs';
 
 /**
@@ -46,6 +47,9 @@ function parseWrangler(source, where) {
     catch (error) { throw new UpdateRefused(`${where} can't be read: ${error.message}`); }
 }
 
+/** Windows' native lookup also settles letter case and short names, which git and the shell can give differently. */
+const realPath = process.platform === 'win32' ? realpathSync.native : realpathSync;
+
 /** The app's ID and Jotsu site, from its wrangler.jsonc. */
 function appIdentity(appRoot, url) {
     const path = join(appRoot, 'wrangler.jsonc');
@@ -56,7 +60,7 @@ function appIdentity(appRoot, url) {
 
 function requireUpdatableRepository(appRoot) {
     const top = tryGit(appRoot, ['rev-parse', '--show-toplevel']);
-    if (!top || realpathSync(top) !== realpathSync(appRoot)) throw new UpdateRefused(`${appRoot} is not the top folder of a git repository; run this in the app's own repository.`);
+    if (!top || realPath(top) !== realPath(appRoot)) throw new UpdateRefused(`${appRoot} is not the top folder of a git repository; run this in the app's own repository.`);
     if (!tryGit(appRoot, ['rev-parse', '--verify', '--quiet', 'HEAD'])) throw new UpdateRefused('The app has no commits yet, so there is no version to update from.');
     if (git(appRoot, ['rev-parse', '--is-shallow-repository']) === 'true') throw new UpdateRefused('This is a shallow clone, so the template version the app started from is missing. Run `git fetch --unshallow`, then try again.');
     if (git(appRoot, ['status', '--porcelain'])) throw new UpdateRefused('The app has uncommitted changes. Commit or stash them, then try again.');
@@ -166,8 +170,9 @@ export async function prepareUpdate(appRoot, { url, org, base: askedBase } = {})
         const folder = join(temporary, 'template');
         mkdirSync(folder);
         writeFileSync(zip, archive);
-        try { execFileSync('unzip', ['-oq', zip, '-d', folder], { stdio: 'pipe' }); }
-        catch (error) { throw new Error(error.code === 'ENOENT' ? 'The `unzip` command is not available on this machine.' : 'The downloaded template is not a valid archive.'); }
+        const [command, args] = unzipCommand(zip, folder);
+        try { execFileSync(command, args, { stdio: 'pipe' }); }
+        catch (error) { throw new Error(error.code === 'ENOENT' ? `The \`${command}\` command is not available on this machine.` : 'The downloaded template is not a valid archive.'); }
         applySettings(folder, settings);
         tree = writeTemplateTree(appRoot, folder, join(temporary, 'index'));
     } finally { rmSync(temporary, { recursive: true, force: true }); }
