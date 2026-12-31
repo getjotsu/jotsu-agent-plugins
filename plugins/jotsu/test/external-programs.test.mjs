@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { requireSupportedPlatform } from '../lib/create-app.mjs';
 import { npmCommand, unzipCommand } from '../lib/external-programs.mjs';
 
 const NODE = 'C:\\Program Files\\nodejs\\node.exe';
@@ -35,9 +34,4 @@ test('Windows extracts archives with its own tar', () => {
     assert.deepEqual(unzipCommand('C:\\t\\a.zip', 'C:\\t\\a', { platform: 'win32', systemRoot: 'D:\\Windows' }),
         ['D:\\Windows\\System32\\tar.exe', ['-xf', 'C:\\t\\a.zip', '-C', 'C:\\t\\a']]);
     assert.equal(unzipCommand('a.zip', 'a', { platform: 'win32', systemRoot: '' })[0], 'C:\\Windows\\System32\\tar.exe');
-});
-
-test('creating an app stops on Windows while the published @jotsu/cli can\'t run there', () => {
-    assert.throws(() => requireSupportedPlatform('win32'), /@jotsu\/cli@\^0\.3\.0, .* does not run on Windows yet\. .*nothing was created\./);
-    for (const platform of ['darwin', 'linux']) requireSupportedPlatform(platform);
 });

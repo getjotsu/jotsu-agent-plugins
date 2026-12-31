@@ -89,8 +89,6 @@ Hooks go in the standard Claude Code plugin location, `plugins/jotsu/hooks/`. No
 - **Start programs without a shell, on Windows too.** There `npm` and `npx` are `.cmd` files Node can't start,
   and `unzip` is missing: get their command from `lib/external-programs.mjs`, and add other programs that differ
   there. `git` and `gh` are ordinary executables.
-  `requireSupportedPlatform` in `lib/create-app.mjs` refuses Windows because the pinned `@jotsu/cli` doesn't do this;
-  remove it, and the README's note, when `CLI_PACKAGE` names a version that does.
 - **Resolve paths from the module, not the cwd.** Use
   `fileURLToPath(import.meta.url)`. The CLI runs from inside app repositories.
 

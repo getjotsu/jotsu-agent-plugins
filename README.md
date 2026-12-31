@@ -50,10 +50,9 @@ the browser the first time. What differs from Claude Code:
 
 ## Windows
 
-Windows support is incomplete and hasn't been tried on a Windows machine yet; use WSL. The commands for importing an
-app and updating it from its template no longer need a shell there, but the app templates' own `npm run dev` still
-fails. `jotsu-create-app` stops before creating anything, because the published `@jotsu/cli` that sets up the app's
-folder doesn't run on Windows. Set `JOTSU_CLI` to a local `@jotsu/cli` build that does.
+The plugin's commands are written to run on Windows without a shell, but haven't been tried on a Windows machine yet.
+An app also needs a template that runs there: one made from an older template gets that by updating from it
+(see "Updating an app from its template"). Until then, WSL is the safer choice.
 
 ## Jotsu tools in Claude Code
 

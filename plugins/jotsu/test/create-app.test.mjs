@@ -125,7 +125,7 @@ test('without @jotsu/cli available it stops before creating anything in Jotsu', 
     const result = await f.run(['--title', 'Field Notes', '--template', 'internal-app'],
         { JOTSU_CLI: '', PATH: `${stubs}:${process.env.PATH}` });
     assert.equal(result.code, 1);
-    assert.match(result.output, /@jotsu\/cli@\^0\.3\.0 could not be found or reached on npm\. Set JOTSU_CLI .*nothing was created\./);
+    assert.match(result.output, /@jotsu\/cli@\^0\.5\.0 could not be found or reached on npm\. Set JOTSU_CLI .*nothing was created\./);
     assert.deepEqual(f.created(), []);
 });
 

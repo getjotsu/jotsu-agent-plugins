@@ -3,7 +3,7 @@
         "jotsu": {
             "type": "http",
             "url": "https://jotsu.com/mcp",
-            "http_headers_helper": "\"$HOME/.codex/plugins/cache/Jotsu/jotsu/0.17.0/scripts/jotsu-mcp-headers\""
+            "http_headers_helper": "\"$HOME/.codex/plugins/cache/Jotsu/jotsu/0.18.0/scripts/jotsu-mcp-headers\""
         }
     }
 }

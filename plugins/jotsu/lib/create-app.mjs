@@ -5,8 +5,8 @@ import { parseArgs, promisify } from 'node:util';
 import { npmCommand } from './external-programs.mjs';
 import { loginCommand, normalizeJotsuUrl, selectApiKey, slugFolder, verifyApiKey } from './jotsu-credentials.mjs';
 
-/** @jotsu/cli 0.3.0 is the first whose `clone` sets up a local app from its template and names it after its title. */
-const CLI_PACKAGE = '@jotsu/cli@^0.3.0';
+/** @jotsu/cli 0.5.0 is the first whose `clone` runs on Windows. */
+const CLI_PACKAGE = '@jotsu/cli@^0.5.0';
 
 export async function main(argv) {
     const { values } = parseArgs({ args: argv, options: {
@@ -26,10 +26,7 @@ export async function main(argv) {
     const appFolder = values.dir || (values.app ? '' : directoryName(values.title));
     // Catch the usual local setup failures before creating anything in Jotsu, so they leave no app behind.
     if (cli && !existsSync(cli)) throw new Error(`JOTSU_CLI does not exist: ${cli}. Nothing was created.`);
-    if (!cli) {
-        requireSupportedPlatform();
-        await requirePublishedCli();
-    }
+    if (!cli) await requirePublishedCli();
     if (appFolder) requireEmptyFolder(join(orgFolder, appFolder));
     const appId = values.app?.trim() || await createInJotsu(jotsuUrl, apiKey, values.title.trim(), values.template.trim());
     // `jotsu clone` falls back to the app id when the title gives no folder name.
@@ -88,15 +85,6 @@ function requireEmptyFolder(dir) {
     if (!statSync(path).isDirectory() || readdirSync(path).length > 0) {
         throw new Error(`${path} already exists and is not an empty folder. Choose another --dir; nothing was created.`);
     }
-}
-
-/**
- * The `jotsu clone` in CLI_PACKAGE starts `npm` and `unzip` by name, which fails on Windows after the app exists in
- * Jotsu. Remove this once CLI_PACKAGE names a version that runs there.
- */
-export function requireSupportedPlatform(platform = process.platform) {
-    if (platform !== 'win32') return;
-    throw new Error(`${CLI_PACKAGE}, which sets up the app's folder, does not run on Windows yet. Create the app on macOS, Linux or WSL, or set JOTSU_CLI to a locally built @jotsu/cli (dist/cli.js) that does; nothing was created.`);
 }
 
 async function requirePublishedCli() {
