@@ -5,6 +5,14 @@ description: Sign a person in to Jotsu, or connect the Jotsu plugin to their acc
 
 # Sign in to Jotsu
 
+**Check where you are running first.** This plugin works only in Claude Code or Codex running on the
+person's own computer. In Claude's chat (web, desktop or mobile), in Cowork, or in a cloud session
+(`CLAUDE_CODE_REMOTE` is `true`), do none of the steps here and don't try another way. Say that the
+Jotsu plugin can't work there because it creates and runs the app on their computer, and to ask
+again in the Claude desktop app's **Code** tab with a folder on their computer, or by running
+`claude` in a terminal. Setup steps: `https://jotsu.com/docs/quickstarts/first-application`. A local
+session they follow from another device (Remote Control) is fine.
+
 In Codex, read `../../reference/codex.md` before anything else here. Paths starting with `../../` are
 relative to this skill's folder, not the app's.
 

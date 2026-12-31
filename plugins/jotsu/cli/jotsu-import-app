@@ -6,6 +6,7 @@
 // On success it prints the app's title, ID, folder and branch, and the names of the variables .dev.vars lacks.
 // Exit codes: 0 imported, 1 refused or a setup step failed (the message says what to do), 2 the command itself failed.
 import('../lib/import-app.mjs').then(async ({ describeImport, importApp }) => {
+    (await import('../lib/local-only.mjs')).requireLocalSession();
     const { parseArgs } = await import('node:util');
     const option = { type: 'string' };
     const { positionals, values } = parseArgs({ args: process.argv.slice(2), allowPositionals: true, options: { branch: option, dir: option, org: option, url: option } });

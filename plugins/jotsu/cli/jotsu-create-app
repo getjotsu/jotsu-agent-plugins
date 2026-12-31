@@ -6,5 +6,6 @@
 //        jotsu-create-app --app <id> [--org <slug>] [--url <jotsu-url>] [--dir <directory>]   (set up an existing app again)
 // On success it prints `App ID: <id>` and `Folder: <the app's full path>`.
 // JOTSU_CLI=<path to @jotsu/cli's dist/cli.js> uses a locally built @jotsu/cli (`jotsu clone`) instead of npm's.
-import('../lib/create-app.mjs').then(({ main }) => main(process.argv.slice(2)))
+import('../lib/local-only.mjs').then(({ requireLocalSession }) => requireLocalSession())
+    .then(() => import('../lib/create-app.mjs')).then(({ main }) => main(process.argv.slice(2)))
     .catch((error) => { process.stderr.write(`jotsu-create-app: ${error.message}\n`); process.exitCode = 1; });

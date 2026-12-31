@@ -33,7 +33,8 @@ plugins/jotsu/
     jotsu-template-update             prepare the latest version of an app's template as a commit to merge
   lib/                              the logic behind each CLI (plan-validate, json-schema, create-app
                                     (runs `jotsu clone`), import-app, jotsu-credentials, browser-login, review-session,
-                                    app-secret, template-update, external-programs, mcp-headers, agent-name)
+                                    app-secret, template-update, external-programs, local-only, mcp-headers,
+                                    agent-name)
   scripts/jotsu-mcp-headers         headers helper for .mcp.json and .codex-plugin/mcp.json; skills never run it
   schemas/roadmap.schema.json       Schema for artifacts/plan/roadmap.json
   schemas/goal.schema.json          Schema for artifacts/plan/goals/<nn>-<slug>.json
@@ -105,6 +106,9 @@ Hooks go in the standard Claude Code plugin location, `plugins/jotsu/hooks/`. No
 - Codex runs the MCP headers helper through a shell in the session's folder with a stripped environment
   (`HOME` and `PATH`, but no `CODEX_HOME` or `JOTSU_*`) and gives it no plugin path. So
   `.codex-plugin/mcp.json` spells out the install path, including the marketplace's name and the version.
+- The plugin also loads in Claude's chat, Cowork and cloud sessions, where it can't work. Every skill starts with
+  the same "Check where you are running first" paragraph, inline because chat may not reach `reference/` files, and
+  the commands that need the person's computer call `requireLocalSession()` (`npm test` checks both).
 - Text for the person says "the AI", or names the tool with `agentName()`, never "Claude" outright.
 - Codex doesn't run plugin agents, so the goal and build loops are Claude Code only for now.
 

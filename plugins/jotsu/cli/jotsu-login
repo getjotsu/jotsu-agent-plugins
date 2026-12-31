@@ -8,6 +8,7 @@
 //                                                               the organization is --org, else JOTSU_ORG, else the
 //                                                               one whose folder this runs in, else the only one saved
 Promise.all([import('../lib/jotsu-credentials.mjs'), import('../lib/browser-login.mjs')]).then(async ([credentials, { browserLogin }]) => {
+    (await import('../lib/local-only.mjs')).requireLocalSession();
     const { parseArgs } = await import('node:util');
     const { values } = parseArgs({ args: process.argv.slice(2), options: {
         url: { type: 'string' }, check: { type: 'boolean' }, org: { type: 'string' }, paste: { type: 'boolean' },

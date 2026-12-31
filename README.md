@@ -6,6 +6,13 @@ user's machine. Codex can create, run, plan, manage and deploy apps; its goal an
 not supported yet. Jotsu provides accounts, environment variables, deployment and
 the app runtime.
 
+## Where it works
+
+The plugin works only in a coding tool running on your own computer: Claude Code (the terminal, an IDE
+or the Claude desktop app's **Code** tab with a local folder) or Codex. It creates the app's files there and runs the
+app at `http://localhost:5173`. Claude's chat, Cowork and Claude Code's cloud sessions may list the
+plugin, but it can't work in them; ask for something there and the AI says where to go instead.
+
 ## Install in Claude Code
 
 In Claude Code:

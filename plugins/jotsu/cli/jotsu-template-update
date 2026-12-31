@@ -7,6 +7,7 @@
 // this command nor the app's first commit.
 // Exit codes: 0 prepared or already up to date, 1 the app isn't ready to update, 2 the command itself failed.
 import('../lib/template-update.mjs').then(async ({ describeUpdate, prepareUpdate }) => {
+    (await import('../lib/local-only.mjs')).requireLocalSession();
     const { parseArgs } = await import('node:util');
     const { values } = parseArgs({ args: process.argv.slice(2), options: { base: { type: 'string' }, org: { type: 'string' }, url: { type: 'string' } } });
     process.stdout.write(`${describeUpdate(await prepareUpdate(process.cwd(), values))}\n`);
