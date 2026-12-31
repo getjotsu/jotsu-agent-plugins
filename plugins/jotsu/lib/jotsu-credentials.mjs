@@ -19,10 +19,15 @@ export function normalizeJotsuUrl(value) {
     return new URL(value || DEFAULT_JOTSU_URL).origin;
 }
 
-/** The command a person runs to save their key for this site. */
-export function loginCommand(jotsuUrl) {
+/**
+ * The command a person runs to save their key for this site. On Windows it must work in PowerShell, cmd and Git Bash:
+ * PowerShell prints a quoted program path instead of running it, and cmd doesn't know single quotes, so it is a plain
+ * `node` with the script in double quotes (which a Windows path can't contain).
+ */
+export function loginCommand(jotsuUrl, platform = process.platform, login = pluginBin('jotsu-login')) {
     const quote = (value) => `'${value.replaceAll("'", "'\\''")}'`;
-    return `${quote(process.execPath)} ${quote(pluginBin('jotsu-login'))}${jotsuUrl === DEFAULT_JOTSU_URL ? '' : ` --url ${jotsuUrl}`}`;
+    const command = platform === 'win32' ? `node "${login}"` : `${quote(process.execPath)} ${quote(login)}`;
+    return `${command}${jotsuUrl === DEFAULT_JOTSU_URL ? '' : ` --url ${jotsuUrl}`}`;
 }
 
 function readAll() {

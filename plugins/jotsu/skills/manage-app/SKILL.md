@@ -19,10 +19,9 @@ headers helper yourself.
 The plugin's `jotsu-*` commands aren't on the PATH. Wherever one is named here or in the plugin's
 reference files, run it as `node "${CLAUDE_PLUGIN_ROOT}/cli/<command>"` with its arguments.
 
-If the `jotsu` tools are missing, fail to connect, or a tool says the key is missing or refused, run
-`jotsu-login --check [--org <slug>] [--url <site>]` and follow the `jotsu:create-app` skill's sign-in step, which signs the person in through
-their browser. Once
-the key is saved, ask the person to run `/mcp`, pick `plugin:jotsu:jotsu` and choose Reconnect; the tools
+If the `jotsu` tools are missing, fail to connect, or a tool says the key is missing or refused,
+follow the `jotsu:sign-in` skill (`../../skills/sign-in/SKILL.md`), which checks the saved key and signs
+the person in through their own browser. Once the key is saved, ask the person to run `/mcp`, pick `plugin:jotsu:jotsu` and choose Reconnect; the tools
 appear after that. Jotsu signs in with the saved key, not OAuth: don't use a `jotsu` authenticate
 tool. Local Jotsu is reached by starting Claude Code with `JOTSU_URL=http://localhost:5959`.
 

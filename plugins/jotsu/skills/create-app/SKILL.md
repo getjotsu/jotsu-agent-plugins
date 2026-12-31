@@ -51,39 +51,9 @@ version only counts once it is the default.
 
 ## 3. Make sure Jotsu accepts the person's key
 
-Keys are saved per organization: each sign-in saves its key under the organization's slug, keeping
-other organizations' keys. A command uses `--org <slug>`'s key, else `JOTSU_ORG`'s, else that of
-the organization whose folder it runs in, else the only one saved. If the person has keys for
-several organizations and the request doesn't say which, ask which the app belongs to.
-
-Run `jotsu-login --check [--org <slug>] [--url <site>]`. If it says no valid key is saved (for that
-organization), sign the person in through their browser:
-
-1. Run `jotsu-login [--org <slug>] [--url <site>]` yourself, as a background command. It opens
-   Jotsu in their browser and prints the address in case it doesn't. Jotsu then sends a new key
-   straight back to the command, which saves it; the key is never printed, so its output is safe
-   to read.
-2. Tell the person to approve in the browser: sign in if asked, choose the organization (the one
-   that owns the app, if that matters) and select **Approve**. Give them the printed address in
-   case no browser opened.
-3. When the command finishes, read its output: `Saved the key for …` means it worked. Otherwise
-   say what it reports (cancelled, refused, rate-limited, or no approval within 5 minutes) and offer
-   to try again; when rate-limited, wait a minute first. Then run `jotsu-login --check` to confirm.
-
-If the browser sign-in can't work (it prints `Couldn't open a browser on this machine`, the machine
-is reached over SSH, no approval arrived in time, or a Jotsu site without it), fall
-back to pasting a key, which the person creates at `<site>/settings/api-keys`. Never ask for the
-key in the conversation, pass it to a command, or type into a terminal for them:
-
-- **If you have a tool that starts a command in the person's own terminal** (in the Claude desktop
-  app, its Terminal panel), start `<the command --check printed> --paste` there yourself, from their
-  home folder. Then tell them it's waiting for their key in that terminal (link the tab if you
-  can) and that it stays hidden as they paste.
-- **Otherwise**, show them that command with `--paste` (it has the full
-  path to `jotsu-login`) and ask them to run it there.
-
-Ask them to tell you when it's done. Don't read that terminal's output: a key pasted at the
-wrong prompt would be in it. Check with `jotsu-login --check` again instead.
+Follow the `jotsu:sign-in` skill (`../../skills/sign-in/SKILL.md`), then come back here. It checks for a
+saved key and, without a valid one, signs the person in through their own browser. If the person has
+keys for several organizations and the request doesn't say which, ask which the app belongs to.
 
 ## 4. Make sure port 5173 is free
 

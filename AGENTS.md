@@ -37,8 +37,8 @@ plugins/jotsu/
   scripts/jotsu-mcp-headers         headers helper for .mcp.json and .codex-plugin/mcp.json; skills never run it
   schemas/roadmap.schema.json       Schema for artifacts/plan/roadmap.json
   schemas/goal.schema.json          Schema for artifacts/plan/goals/<nn>-<slug>.json
-  skills/                           create-app, import-app, product-loop, goal-loop, build-loop, manage-app,
-                                    update-app, deploy
+  skills/                           sign-in, create-app, import-app, product-loop, goal-loop, build-loop,
+                                    manage-app, update-app, deploy
   .mcp.json                         Claude Code's connection to Jotsu's MCP interface at ${JOTSU_URL:-https://jotsu.com}/mcp
   agents/                           builder, reviewer
   reference/local-mode.md           how local work differs from the templates' hosted rules
